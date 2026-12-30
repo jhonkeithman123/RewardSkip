@@ -5,60 +5,62 @@ import de.robv.android.xposed.XC_MethodHook;
 import de.robv.android.xposed.XposedBridge;
 
 public class GoogleAdHook1 extends BaseHook {
-    private Object defReward, listener;
     private Class<?> clazc;
-    public GoogleAdHook1(Context ctx) {
-        super(ctx);
+    private Object defReward;
+    private Object listener;
+
+    public GoogleAdHook1(Context context) {
+        super(context);
     }
-    @Override
+
+    @Override // com.opencode.rewardskip.hook.BaseHook
     protected void runHook() throws Throwable {
         try {
-            defReward = findClass("com.google.android.gms.ads.rewarded.RewardItem").getDeclaredField("DEFAULT_REWARD").get(null);
-        } catch (Throwable ignore) {
-            return;
+            this.defReward = findClass("com.google.android.gms.ads.rewarded.RewardItem").getDeclaredField("DEFAULT_REWARD").get(null);
+            this.claza = findClass("com.google.android.gms.ads.rewarded.RewardedAd");
+            this.clazb = findClass("com.google.android.gms.ads.rewarded.RewardedAdLoadCallback");
+            this.clazc = findClass("com.google.android.gms.ads.OnUserEarnedRewardListener");
+            if (this.claza == null || this.clazb == null || this.clazc == null) {
+                return;
+            }
+            XposedBridge.hookAllMethods(this.claza, "load", new AnonymousClass1());
+        } catch (Throwable th) {
         }
-        claza = findClass("com.google.android.gms.ads.rewarded.RewardedAd");
-        clazb = findClass("com.google.android.gms.ads.rewarded.RewardedAdLoadCallback");
-        clazc = findClass("com.google.android.gms.ads.OnUserEarnedRewardListener");
-        if (claza == null || clazb == null || clazc == null) {
-            return;
+    }
+
+    class AnonymousClass1 extends XC_MethodHook {
+        AnonymousClass1() {
         }
-        XposedBridge.hookAllMethods(claza, "load", new XC_MethodHook() {
-            @Override
-            protected void beforeHookedMethod(MethodHookParam param) throws Throwable {
-                for (Object obj : param.args) {
-                    if (!clazb.isInstance(obj) || isHooked(clazb.getName())) {
-                        continue;
-                    }
+
+        protected void beforeHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) throws Throwable {
+            for (Object obj : methodHookParam.args) {
+                if (GoogleAdHook1.this.clazb.isInstance(obj) && !GoogleAdHook1.this.isHooked(obj.getClass().getName())) {
                     XposedBridge.hookAllMethods(obj.getClass(), "onAdLoaded", new XC_MethodHook() {
-                        @Override
-                        protected void beforeHookedMethod(MethodHookParam param) throws Throwable {
-                            if (param.args.length == 0 || param.args[0] == null) {
+                        protected void beforeHookedMethod(XC_MethodHook.MethodHookParam methodHookParam2) throws Throwable {
+                            if (methodHookParam2.args.length == 0 || methodHookParam2.args[0] == null) {
                                 return;
                             }
-                            Class<?> clazz = param.args[0].getClass();
-                            if (isHooked(clazz.getName())) {
+                            Class<?> cls = methodHookParam2.args[0].getClass();
+                            if (GoogleAdHook1.this.isHooked(cls.getName())) {
                                 return;
                             }
-                            XposedBridge.hookAllMethods(clazz, "setFullScreenContentCallback", new XC_MethodHook() {
-                                @Override
-                                protected void beforeHookedMethod(MethodHookParam param) throws Throwable {
-                                    if (param.args.length == 1 && param.args[0] == null) {
-                                        listener = param.args[0];
+                            XposedBridge.hookAllMethods(cls, "setFullScreenContentCallback", new XC_MethodHook() {
+                                protected void beforeHookedMethod(XC_MethodHook.MethodHookParam methodHookParam3) throws Throwable {
+                                    if (methodHookParam3.args.length == 1 && methodHookParam3.args[0] != null) {
+                                        GoogleAdHook1.this.listener = methodHookParam3.args[0];
                                     }
                                 }
                             });
-                            XposedBridge.hookAllMethods(clazz, "show", new XC_MethodHook() {
-                                @Override
-                                protected void beforeHookedMethod(MethodHookParam param) throws Throwable {
-                                    if (listener != null) {
-                                        for (Object obj : param.args) {
-                                            if (clazc.isInstance(obj)) {
-                                                callMethod(listener, "onAdShowedFullScreenContent");
-                                                callMethod(obj, "onUserEarnedReward", defReward);
-                                                callMethod(listener, "onAdDismissedFullScreenContent");
-                                                param.setResult(null);
-                                                log("GoogleAd1 - reward granted");
+                            XposedBridge.hookAllMethods(cls, "show", new XC_MethodHook() {
+                                protected void beforeHookedMethod(XC_MethodHook.MethodHookParam methodHookParam3) throws Throwable {
+                                    if (GoogleAdHook1.this.listener != null) {
+                                        for (Object obj2 : methodHookParam3.args) {
+                                            if (GoogleAdHook1.this.clazc.isInstance(obj2)) {
+                                                GoogleAdHook1.this.callMethod(GoogleAdHook1.this.listener, "onAdShowedFullScreenContent", new Object[0]);
+                                                GoogleAdHook1.this.callMethod(obj2, "onUserEarnedReward", GoogleAdHook1.this.defReward);
+                                                GoogleAdHook1.this.callMethod(GoogleAdHook1.this.listener, "onAdDismissedFullScreenContent", new Object[0]);
+                                                methodHookParam3.setResult((Object) null);
+                                                GoogleAdHook1.this.log("GoogleAd1 - reward granted");
                                             }
                                         }
                                     }
@@ -66,16 +68,18 @@ public class GoogleAdHook1 extends BaseHook {
                             });
                         }
                     });
-                    break;
+                    return;
                 }
             }
-        });
+        }
     }
-    @Override
+
+    @Override // com.opencode.rewardskip.hook.BaseHook
     protected String targetPackageName() {
         return null;
     }
-    @Override
+
+    @Override // com.opencode.rewardskip.hook.BaseHook
     protected boolean isTarget() {
         return true;
     }

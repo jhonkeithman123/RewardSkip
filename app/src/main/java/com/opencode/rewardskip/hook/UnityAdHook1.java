@@ -1,98 +1,94 @@
 package com.opencode.rewardskip.hook;
 
 import android.content.Context;
-import java.lang.reflect.Method;
 import de.robv.android.xposed.XC_MethodHook;
 import de.robv.android.xposed.XposedBridge;
+import java.lang.reflect.Method;
 
-/**
- * NOTE: untested against current ad SDK versions
- */
 public class UnityAdHook1 extends BaseHook {
-    protected Object listener, fakeEnum;
-    public UnityAdHook1(Context ctx) {
-        super(ctx);
+    protected Object fakeEnum;
+    protected Object listener;
+
+    public UnityAdHook1(Context context) {
+        super(context);
     }
-    @Override
+
+    @Override // com.opencode.rewardskip.hook.BaseHook
     protected void runHook() throws Throwable {
-        claza = findClass("com.unity3d.ads.properties.AdsProperties");
-        clazb = findClass("com.unity3d.ads.IUnityAdsListener");
-        Method target = getOpenMethod();
-        if (claza == null || clazb == null || target == null || !getFakeEnum("com.unity3d.ads.UnityAds$FinishState")) {
+        this.claza = findClass("com.unity3d.ads.properties.AdsProperties");
+        this.clazb = findClass("com.unity3d.ads.IUnityAdsListener");
+        Method openMethod = getOpenMethod();
+        if (this.claza == null || this.clazb == null || openMethod == null || !getFakeEnum("com.unity3d.ads.UnityAds$FinishState")) {
             return;
         }
-        XC_MethodHook listenerHook = new XC_MethodHook() {
-            @Override
-            protected void beforeHookedMethod(MethodHookParam param) throws Throwable {
-                for (Object obj : param.args) {
-                    if (clazb.isInstance(obj)) {
-                        listener = obj;
+        XC_MethodHook xC_MethodHook = new XC_MethodHook() {
+            protected void beforeHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) throws Throwable {
+                for (Object obj : methodHookParam.args) {
+                    if (UnityAdHook1.this.clazb.isInstance(obj)) {
+                        UnityAdHook1.this.listener = obj;
                         return;
                     }
                 }
             }
         };
-        XposedBridge.hookAllMethods(claza, "setListener", listenerHook);
-        XposedBridge.hookAllMethods(claza, "addListener", listenerHook);
-        XposedBridge.hookMethod(target, new XC_MethodHook() {
-            @Override
-            protected void beforeHookedMethod(MethodHookParam param) throws Throwable {
-                if (listener == null) {
+        XposedBridge.hookAllMethods(this.claza, "setListener", xC_MethodHook);
+        XposedBridge.hookAllMethods(this.claza, "addListener", xC_MethodHook);
+        XposedBridge.hookMethod(openMethod, new XC_MethodHook() {
+            protected void beforeHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) throws Throwable {
+                if (UnityAdHook1.this.listener == null) {
                     return;
                 }
-                for (int i = 0; i < param.args.length - 1; i++) {
-                    if (!(param.args[i] instanceof Boolean) || !(param.args[i + 1] instanceof Boolean)) {
-                        continue;
-                    }
-                    if (((Boolean) param.args[i]) && !((Boolean) param.args[i + 1])) {
-                        callMethod(listener, "onUnityAdsReady", "rewardedVideo");
-                        callMethod(listener, "onUnityAdsStart", "rewardedVideo");
-                        callMethod(listener, "onUnityAdsFinish", "rewardedVideo", fakeEnum);
-                        if (param.args[0] instanceof Integer) {
-                            param.args[0] = null;
+                for (int i = 0; i < methodHookParam.args.length - 1; i++) {
+                    if (methodHookParam.args[i] instanceof Boolean) {
+                        int i2 = i + 1;
+                        if ((methodHookParam.args[i2] instanceof Boolean) && ((Boolean) methodHookParam.args[i]).booleanValue() && !((Boolean) methodHookParam.args[i2]).booleanValue()) {
+                            UnityAdHook1.this.callMethod(UnityAdHook1.this.listener, "onUnityAdsReady", "rewardedVideo");
+                            UnityAdHook1.this.callMethod(UnityAdHook1.this.listener, "onUnityAdsStart", "rewardedVideo");
+                            UnityAdHook1.this.callMethod(UnityAdHook1.this.listener, "onUnityAdsFinish", "rewardedVideo", UnityAdHook1.this.fakeEnum);
+                            if (methodHookParam.args[0] instanceof Integer) {
+                                methodHookParam.args[0] = null;
+                            }
+                            UnityAdHook1.this.log("UnityAd1 - reward granted");
                         }
-                        log("UnityAd1 - reward granted");
                     }
                 }
             }
         });
     }
-    
-    protected boolean getFakeEnum(String className) {
-        Class<?> clazz = findClass(className);
-        if (clazz.isEnum()) {
-            for (Object obj : clazz.getEnumConstants()) {
+
+    protected boolean getFakeEnum(String str) {
+        Class<?> clsFindClass = findClass(str);
+        if (clsFindClass.isEnum()) {
+            for (Object obj : clsFindClass.getEnumConstants()) {
                 if ("COMPLETED".equals(obj.toString())) {
-                    fakeEnum = obj;
+                    this.fakeEnum = obj;
                     return true;
                 }
             }
         }
-        return fakeEnum == null;
+        return this.fakeEnum == null;
     }
-    
+
     protected Method getOpenMethod() {
-        Class<?> clazz = findClass("com.unity3d.services.ads.api.AdUnit");
-        if (clazz == null) {
+        Class<?> clsFindClass = findClass("com.unity3d.services.ads.api.AdUnit");
+        Method method = null;
+        if (clsFindClass == null) {
             return null;
         }
-        Method target = null;
-        for (Method method : clazz.getDeclaredMethods()) {
-            if (!"open".equals(method.getName())) {
-                continue;
-            }
-            if (target == null || target.getParameterTypes().length < method.getParameterTypes().length) {
-                target = method;
+        for (Method method2 : clsFindClass.getDeclaredMethods()) {
+            if ("open".equals(method2.getName()) && (method == null || method.getParameterTypes().length < method2.getParameterTypes().length)) {
+                method = method2;
             }
         }
-        return target;
+        return method;
     }
-    
-    @Override
+
+    @Override // com.opencode.rewardskip.hook.BaseHook
     protected boolean isTarget() {
         return true;
     }
-    @Override
+
+    @Override // com.opencode.rewardskip.hook.BaseHook
     protected String targetPackageName() {
         return null;
     }

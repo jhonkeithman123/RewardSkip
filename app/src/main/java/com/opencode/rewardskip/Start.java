@@ -2,12 +2,12 @@ package com.opencode.rewardskip;
 
 import android.app.Application;
 import android.content.Context;
-
 import com.opencode.rewardskip.hook.ApplovinAdHook;
 import com.opencode.rewardskip.hook.BaiduAdHook;
 import com.opencode.rewardskip.hook.FusionAdHook;
 import com.opencode.rewardskip.hook.GdtAdHook1;
 import com.opencode.rewardskip.hook.GdtAdHook2;
+import com.opencode.rewardskip.hook.GenericHook;
 import com.opencode.rewardskip.hook.GoogleAdHook1;
 import com.opencode.rewardskip.hook.KsAdHook;
 import com.opencode.rewardskip.hook.LevelPlayHook;
@@ -19,42 +19,219 @@ import com.opencode.rewardskip.hook.UnityAdHook2;
 import com.opencode.rewardskip.hook.VungleAdHook;
 import de.robv.android.xposed.IXposedHookLoadPackage;
 import de.robv.android.xposed.XC_MethodHook;
+import de.robv.android.xposed.XposedBridge;
 import de.robv.android.xposed.XposedHelpers;
 import de.robv.android.xposed.callbacks.XC_LoadPackage;
+import java.io.BufferedReader;
+import java.io.FileReader;
 
 public class Start implements IXposedHookLoadPackage {
     private int hash;
-    @Override
-    public void handleLoadPackage(XC_LoadPackage.LoadPackageParam load) {
-        if (!load.isFirstApplication || !load.appInfo.processName.equals(load.processName)) {
+    private int loadedHooks;
+
+    public void handleLoadPackage(XC_LoadPackage.LoadPackageParam loadPackageParam) {
+        if (!loadPackageParam.isFirstApplication) {
             return;
         }
-        XposedHelpers.findAndHookMethod(Application.class, "attach", Context.class, new XC_MethodHook() {
-            @Override
-            protected void beforeHookedMethod(MethodHookParam param) throws Throwable {
-                if (hash == hashCode()) {
-                    return;
+        String str = (loadPackageParam.appInfo == null || loadPackageParam.appInfo.processName == null) ? loadPackageParam.packageName : loadPackageParam.appInfo.processName;
+        if (str == null || !str.equals(loadPackageParam.processName)) {
+            return;
+        }
+        if (disabledFor(str)) {
+            XposedBridge.log("RewardSkip: skipped " + str + " (disabled by config)");
+        } else {
+            XposedHelpers.findAndHookMethod(Application.class, "attach", new Object[]{Context.class, new XC_MethodHook() {
+                protected void beforeHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) throws Throwable {
+                    if (Start.this.hash == hashCode()) {
+                        return;
+                    }
+                    Start.this.hash = hashCode();
+                    Start.this.startHook((Context) methodHookParam.args[0]);
                 }
-                hash = hashCode();
-                startHook((Context) param.args[0]);
-            }
-        });
+            }});
+        }
     }
-    
-    private synchronized void startHook(Context baseContext) {
-        new GdtAdHook1(baseContext);
-        new GdtAdHook2(baseContext);
-        new FusionAdHook(baseContext);
-        new TTAdHook(baseContext);
-        new BaiduAdHook(baseContext);
-        new SigmobAdHook(baseContext);
-        new MintegralAdHook(baseContext);
-        new UnityAdHook1(baseContext);
-        new UnityAdHook2(baseContext);
-        new KsAdHook(baseContext);
-        new VungleAdHook(baseContext);
-        new GoogleAdHook1(baseContext);
-        new ApplovinAdHook(baseContext);
-        new LevelPlayHook(baseContext);
+
+    private static boolean disabledFor(String str) {
+        String line;
+        try {
+            BufferedReader bufferedReader = new BufferedReader(new FileReader("/data/local/tmp/rewardskip_disabled_packages"));
+            do {
+                line = bufferedReader.readLine();
+                if (line == null) {
+                    bufferedReader.close();
+                    return false;
+                }
+            } while (!line.trim().equals(str));
+            bufferedReader.close();
+            return true;
+        } catch (Throwable th) {
+            return false;
+        }
+    }
+
+    private void safeHook(Runnable runnable, String str) {
+        try {
+            runnable.run();
+            this.loadedHooks++;
+        } catch (Throwable th) {
+            XposedBridge.log("RewardSkip: hook " + str + " failed: " + th);
+        }
+    }
+
+    public synchronized void startHook(final Context context) {
+        this.loadedHooks = 0;
+        safeHook(new Runnable() {
+            @Override // java.lang.Runnable
+            public final void run() {
+                Start.lambda$startHook$0(context);
+            }
+        }, "GdtAdHook1");
+        safeHook(new Runnable() {
+            @Override // java.lang.Runnable
+            public final void run() {
+                Start.lambda$startHook$1(context);
+            }
+        }, "GdtAdHook2");
+        safeHook(new Runnable() {
+            @Override // java.lang.Runnable
+            public final void run() {
+                Start.lambda$startHook$2(context);
+            }
+        }, "FusionAdHook");
+        safeHook(new Runnable() {
+            @Override // java.lang.Runnable
+            public final void run() {
+                Start.lambda$startHook$3(context);
+            }
+        }, "TTAdHook");
+        safeHook(new Runnable() {
+            @Override // java.lang.Runnable
+            public final void run() {
+                Start.lambda$startHook$4(context);
+            }
+        }, "BaiduAdHook");
+        safeHook(new Runnable() {
+            @Override // java.lang.Runnable
+            public final void run() {
+                Start.lambda$startHook$5(context);
+            }
+        }, "SigmobAdHook");
+        safeHook(new Runnable() {
+            @Override // java.lang.Runnable
+            public final void run() {
+                Start.lambda$startHook$6(context);
+            }
+        }, "MintegralAdHook");
+        safeHook(new Runnable() {
+            @Override // java.lang.Runnable
+            public final void run() {
+                Start.lambda$startHook$7(context);
+            }
+        }, "UnityAdHook1");
+        safeHook(new Runnable() {
+            @Override // java.lang.Runnable
+            public final void run() {
+                Start.lambda$startHook$8(context);
+            }
+        }, "UnityAdHook2");
+        safeHook(new Runnable() {
+            @Override // java.lang.Runnable
+            public final void run() {
+                Start.lambda$startHook$9(context);
+            }
+        }, "KsAdHook");
+        safeHook(new Runnable() {
+            @Override // java.lang.Runnable
+            public final void run() {
+                Start.lambda$startHook$10(context);
+            }
+        }, "VungleAdHook");
+        safeHook(new Runnable() {
+            @Override // java.lang.Runnable
+            public final void run() {
+                Start.lambda$startHook$11(context);
+            }
+        }, "GoogleAdHook1");
+        safeHook(new Runnable() {
+            @Override // java.lang.Runnable
+            public final void run() {
+                Start.lambda$startHook$12(context);
+            }
+        }, "ApplovinAdHook");
+        safeHook(new Runnable() {
+            @Override // java.lang.Runnable
+            public final void run() {
+                Start.lambda$startHook$13(context);
+            }
+        }, "LevelPlayHook");
+        safeHook(new Runnable() {
+            @Override // java.lang.Runnable
+            public final void run() {
+                Start.lambda$startHook$14(context);
+            }
+        }, "GenericHook");
+        SelfCheck.report(context, this.loadedHooks, 15);
+        LaunchNotice.show(context, this.loadedHooks, 15);
+    }
+
+    static /* synthetic */ void lambda$startHook$0(Context context) {
+        new GdtAdHook1(context);
+    }
+
+    static /* synthetic */ void lambda$startHook$1(Context context) {
+        new GdtAdHook2(context);
+    }
+
+    static /* synthetic */ void lambda$startHook$2(Context context) {
+        new FusionAdHook(context);
+    }
+
+    static /* synthetic */ void lambda$startHook$3(Context context) {
+        new TTAdHook(context);
+    }
+
+    static /* synthetic */ void lambda$startHook$4(Context context) {
+        new BaiduAdHook(context);
+    }
+
+    static /* synthetic */ void lambda$startHook$5(Context context) {
+        new SigmobAdHook(context);
+    }
+
+    static /* synthetic */ void lambda$startHook$6(Context context) {
+        new MintegralAdHook(context);
+    }
+
+    static /* synthetic */ void lambda$startHook$7(Context context) {
+        new UnityAdHook1(context);
+    }
+
+    static /* synthetic */ void lambda$startHook$8(Context context) {
+        new UnityAdHook2(context);
+    }
+
+    static /* synthetic */ void lambda$startHook$9(Context context) {
+        new KsAdHook(context);
+    }
+
+    static /* synthetic */ void lambda$startHook$10(Context context) {
+        new VungleAdHook(context);
+    }
+
+    static /* synthetic */ void lambda$startHook$11(Context context) {
+        new GoogleAdHook1(context);
+    }
+
+    static /* synthetic */ void lambda$startHook$12(Context context) {
+        new ApplovinAdHook(context);
+    }
+
+    static /* synthetic */ void lambda$startHook$13(Context context) {
+        new LevelPlayHook(context);
+    }
+
+    static /* synthetic */ void lambda$startHook$14(Context context) {
+        new GenericHook(context);
     }
 }

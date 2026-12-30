@@ -4,44 +4,39 @@ import android.content.Context;
 import de.robv.android.xposed.XC_MethodHook;
 import de.robv.android.xposed.XposedBridge;
 
-/**
- * NOTE: untested against current ad SDK versions
- */
 public class FusionAdHook extends BaseHook {
-    public FusionAdHook(Context ctx) {
-        super(ctx);
+    public FusionAdHook(Context context) {
+        super(context);
     }
-    @Override
+
+    @Override // com.opencode.rewardskip.hook.BaseHook
     protected void runHook() throws Throwable {
-        claza = findClass("com.leyou.fusionsdk.FusionAdSDK");
-        clazb = findClass("com.leyou.fusionsdk.ads.rewardvideo.RewardVideoAdListener");
-        if (claza == null || clazb == null) {
+        this.claza = findClass("com.leyou.fusionsdk.FusionAdSDK");
+        this.clazb = findClass("com.leyou.fusionsdk.ads.rewardvideo.RewardVideoAdListener");
+        if (this.claza == null || this.clazb == null) {
             return;
         }
-        XposedBridge.hookAllMethods(claza, "loadRewardVideoAd", new XC_MethodHook() {
-            @Override
-            protected void beforeHookedMethod(MethodHookParam param) throws Throwable {
-                for (Object obj : param.args) {
-                    if (!clazb.isInstance(obj)) {
-                        continue;
+        XposedBridge.hookAllMethods(this.claza, "loadRewardVideoAd", new XC_MethodHook() {
+            protected void beforeHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) throws Throwable {
+                for (Object obj : methodHookParam.args) {
+                    if (FusionAdHook.this.clazb.isInstance(obj)) {
+                        FusionAdHook.this.callMethod(obj, "onReward", "");
+                        FusionAdHook.this.log("Fusion - reward granted");
+                        methodHookParam.setResult((Object) null);
+                        return;
                     }
-                    callMethod(obj, "onReward", "");
-                    log("Fusion - reward granted");
-                    param.setResult(null);
-                    return;
                 }
             }
         });
     }
-    
-    @Override
+
+    @Override // com.opencode.rewardskip.hook.BaseHook
     protected String targetPackageName() {
         return null;
     }
-    
-    @Override
+
+    @Override // com.opencode.rewardskip.hook.BaseHook
     protected boolean isTarget() {
         return true;
     }
-    
 }

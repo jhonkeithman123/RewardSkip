@@ -5,40 +5,42 @@ import de.robv.android.xposed.XC_MethodHook;
 import de.robv.android.xposed.XposedBridge;
 
 public class VungleAdHook extends BaseHook {
-    public VungleAdHook(Context ctx) {
-        super(ctx);
+    public VungleAdHook(Context context) {
+        super(context);
     }
-    @Override
+
+    @Override // com.opencode.rewardskip.hook.BaseHook
     protected void runHook() throws Throwable {
-        claza = findClass("com.vungle.warren.Vungle");
-        clazb = findClass("com.vungle.warren.PlayAdCallback");
-        if (claza == null || clazb == null) {
+        this.claza = findClass("com.vungle.warren.Vungle");
+        this.clazb = findClass("com.vungle.warren.PlayAdCallback");
+        if (this.claza == null || this.clazb == null) {
             return;
         }
-        XposedBridge.hookAllMethods(claza, "playAd", new XC_MethodHook() {
-            @Override
-            protected void beforeHookedMethod(MethodHookParam param) throws Throwable {
-                String id = param.args[0].toString();
-                for (Object obj : param.args) {
-                    if (clazb.isInstance(obj)) {
-                        callMethod(obj, "creativeId", id);
-                        callMethod(obj, "onAdStart", id);
-                        callMethod(obj, "onAdViewed", id);
-                        callMethod(obj, "onAdRewarded", id);
-                        callMethod(obj, "onAdEnd", id);
-                        callMethod(obj, "onAdEnd", id, true, false);
-                        param.setResult(null);
-                        log("VungleAd - reward granted");
+        XposedBridge.hookAllMethods(this.claza, "playAd", new XC_MethodHook() {
+            protected void beforeHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) throws Throwable {
+                String string = methodHookParam.args[0].toString();
+                for (Object obj : methodHookParam.args) {
+                    if (VungleAdHook.this.clazb.isInstance(obj)) {
+                        VungleAdHook.this.callMethod(obj, "creativeId", string);
+                        VungleAdHook.this.callMethod(obj, "onAdStart", string);
+                        VungleAdHook.this.callMethod(obj, "onAdViewed", string);
+                        VungleAdHook.this.callMethod(obj, "onAdRewarded", string);
+                        VungleAdHook.this.callMethod(obj, "onAdEnd", string);
+                        VungleAdHook.this.callMethod(obj, "onAdEnd", string, true, false);
+                        methodHookParam.setResult((Object) null);
+                        VungleAdHook.this.log("VungleAd - reward granted");
                     }
                 }
             }
         });
     }
-    @Override
+
+    @Override // com.opencode.rewardskip.hook.BaseHook
     protected String targetPackageName() {
         return null;
     }
-    @Override
+
+    @Override // com.opencode.rewardskip.hook.BaseHook
     protected boolean isTarget() {
         return true;
     }

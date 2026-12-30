@@ -1,56 +1,66 @@
 package com.opencode.rewardskip.hook;
 
 import android.content.Context;
-import java.lang.reflect.Field;
-import java.util.HashMap;
+import android.os.Handler;
 import de.robv.android.xposed.XC_MethodHook;
 import de.robv.android.xposed.XposedHelpers;
+import java.lang.reflect.Field;
+import java.util.HashMap;
 
 public class GdtAdHook2 extends BaseHook {
-    public GdtAdHook2(Context ctx) {
-        super(ctx);
+    public GdtAdHook2(Context context) {
+        super(context);
     }
-    
-    @Override
+
+    @Override // com.opencode.rewardskip.hook.BaseHook
     protected void runHook() throws Throwable {
-        claza = findClass("com.qq.e.ads.rewardvideo.RewardVideoAD");
-        if (claza == null) {
+        Field fieldFindFirstFieldByExactType;
+        Object objNewInstance;
+        this.claza = findClass("com.qq.e.ads.rewardvideo.RewardVideoAD");
+        if (this.claza == null || (fieldFindFirstFieldByExactType = XposedHelpers.findFirstFieldByExactType(this.claza, findClass("com.qq.e.ads.rewardvideo.RewardVideoADListener"))) == null || (objNewInstance = XposedHelpers.newInstance(findClass("com.qq.e.comm.util.AdError"), new Object[0])) == null) {
             return;
         }
-        Field targetField = XposedHelpers.findFirstFieldByExactType(
-                claza,
-                findClass("com.qq.e.ads.rewardvideo.RewardVideoADListener")
-        );
-        if (targetField == null) {
-            return;
-        }
-        Object err = XposedHelpers.newInstance(findClass("com.qq.e.comm.util.AdError"));
-        if (err == null) {
-            return;
-        }
-        XposedHelpers.findAndHookMethod(claza, "loadAD", new XC_MethodHook() {
-            @Override
-            protected void beforeHookedMethod(MethodHookParam param) throws Throwable {
-                Object adListener = XposedHelpers.getObjectField(param.thisObject, targetField.getName());
-                getHandler().post(() -> {
-                    callMethod(adListener, "onADLoad");
-                    callMethod(adListener, "onReward", new HashMap<String, Object>());
-                    callMethod(adListener, "onVideoComplete");
-                    callMethod(adListener, "onADClose");
-                    callMethod(adListener, "onError", err);
-                    log("GDT2 - reward granted");
-                });
-                param.setResult(null);
-            }
-        });
+        XposedHelpers.findAndHookMethod(this.claza, "loadAD", new Object[]{new AnonymousClass1(fieldFindFirstFieldByExactType, objNewInstance)});
     }
-    
-    @Override
+
+    class AnonymousClass1 extends XC_MethodHook {
+        final /* synthetic */ Object val$err;
+        final /* synthetic */ Field val$targetField;
+
+        AnonymousClass1(Field field, Object obj) {
+            this.val$targetField = field;
+            this.val$err = obj;
+        }
+
+        protected void beforeHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) throws Throwable {
+            final Object objectField = XposedHelpers.getObjectField(methodHookParam.thisObject, this.val$targetField.getName());
+            Handler handler = GdtAdHook2.this.getHandler();
+            final Object obj = this.val$err;
+            handler.post(new Runnable() {
+                @Override // java.lang.Runnable
+                public final void run() {
+                    AnonymousClass1.this.m6x87fe075e(objectField, obj);
+                }
+            });
+            methodHookParam.setResult((Object) null);
+        }
+
+        /* synthetic */ void m6x87fe075e(Object obj, Object obj2) {
+            GdtAdHook2.this.callMethod(obj, "onADLoad", new Object[0]);
+            GdtAdHook2.this.callMethod(obj, "onReward", new HashMap());
+            GdtAdHook2.this.callMethod(obj, "onVideoComplete", new Object[0]);
+            GdtAdHook2.this.callMethod(obj, "onADClose", new Object[0]);
+            GdtAdHook2.this.callMethod(obj, "onError", obj2);
+            GdtAdHook2.this.log("GDT2 - reward granted");
+        }
+    }
+
+    @Override // com.opencode.rewardskip.hook.BaseHook
     protected String targetPackageName() {
         return null;
     }
-    
-    @Override
+
+    @Override // com.opencode.rewardskip.hook.BaseHook
     protected boolean isTarget() {
         return true;
     }

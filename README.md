@@ -9,7 +9,17 @@ A Xposed / LSPosed (Vector) module that skips rewarded video ads and still credi
 RewardSkip is useful on low-end devices where playing a full 30-second rewarded ad just to
 collect a small in-game reward is a waste of time and battery.
 
+When a scoped game opens, a short toast confirms the module is active in it (app name,
+mode and hook count). This can be turned off in the gear-icon settings.
+
 See [CHANGELOG.md](CHANGELOG.md) for release notes.
+
+### Documentation
+
+- [Usage guide](docs/USAGE.md) — install, scope, modes, verification, extending support
+- [Architecture](docs/ARCHITECTURE.md) — injection lifecycle, hook flows, build pipeline
+- [Recipe schema](docs/RECIPE_SCHEMA.md) — add a new SDK without rebuilding
+- [FAQ](docs/FAQ.md) — common questions and fixes
 
 ---
 
@@ -24,6 +34,8 @@ See [CHANGELOG.md](CHANGELOG.md) for release notes.
   - Unity LevelPlay (`LevelPlayRewardedAd`)
   - Mintegral (`MBRewardVideoActivity` and reward handlers)
   - Google AdMob, GDT, Pangle/穿山甲, Kuaishou, Baidu, Sigmob, Unity Ads, Vungle, Fusion
+- **Generic recipes** — add support for a new game/SDK by editing a JSON file on the device,
+  with no APK rebuild. A scanner reports which SDK a game uses and generates the recipe.
 - No UI, no network access, no permissions.
 - Works with **Vector** (the LSPosed successor) as well as classic LSPosed / Xposed.
 
@@ -91,6 +103,22 @@ chmod 644 /data/local/tmp/skip_mode.txt
 
 Restart the game after changing the mode. If no file exists, **instant** is used.
 
+### Advanced configuration (v1.1.1)
+
+All files live in `/data/local/tmp/` and are read at app launch (`chmod 644`):
+
+| File | Format | Purpose |
+| --- | --- | --- |
+| `rewardskip_auto` | one package per line, or `*` | Auto mode: learn a game's reward flow from one real ad, then skip automatically |
+| `rewardskip_methods.json` | `{"<pkg>": {"method": "delayed", "delay": 10, "click": false, "success": 0, "fail": 0}}` | Learned per-game strategies (`MethodDatabase`), also readable from the app's private external files dir |
+| `rewardskip_backend_delay.txt` | `<pkg>=2,5,10` | Checkpoint delays in seconds for server-validated rewards (legacy alias: `rewardskip_fastforward.txt`) |
+| `rewardskip_early_guard.txt` | `<pkg>=10` or `10` | Block ad taps for N seconds after launch while the ad is still loading |
+| `rewardskip_observe` | one package per line | Log real ad callbacks without cancelling the ad |
+| `rewardskip_disabled_packages` | one package per line | Kill switch: do not inject at all |
+| `rewardskip_notice.txt` | `on` / `off` | Launch-notice toggle mirror |
+
+Auto mode always shows a toast when it actually skips an ad, telling the user the reward will arrive in a few minutes. If a game validates ad duration server-side, prefer `rewardskip_backend_delay.txt` with at least a small non-zero first checkpoint (e.g. `2`) — instant (zero delay) is commonly rejected.
+
 ### Using RamGuard
 
 If you also use [RamGuard](https://github.com/OPencode/RamGuard), its hidden notification
@@ -99,15 +127,55 @@ config and mirrors it into the file above, so you never need to touch a shell.
 
 ---
 
+## Supporting a new game (no rebuild)
+
+The built-in hooks cover the common ad SDKs automatically. When a game uses an SDK or callback
+pattern that is not covered, you can add a **recipe** instead of editing Java:
+
+1. Scan the installed game. This pulls its APK, lists detected ad SDKs and reward-ad classes,
+   and writes a config with ready-to-review recipes:
+
+   ```sh
+   python scripts/scan_target.py com.example.game --out recipe.json
+   ```
+
+2. Edit `recipe.json`: set `enabled` to `true` on the recipe you want, and adjust the class,
+   setter, show method and callback names if the scanner's guesses need fixing.
+   See [config/rewardskip_generic.json](config/rewardskip_generic.json) for the schema.
+
+3. Push it and restart the game:
+
+   ```sh
+   adb push recipe.json /data/local/tmp/rewardskip_generic.json
+   ```
+
+The file is read once at app launch. Recipes are **additive** to the built-in hooks — leave a
+recipe disabled if the built-in hook already handles that SDK, otherwise the callbacks may fire
+twice. The module logs `RewardSkip generic recipe '<name>' failed: ...` if a recipe has a bad
+class or method name.
+
+> A game that validates the reward on its own server (for example by reporting an ad session
+> ID) can still reject a locally faked callback. No local hook can fix that case.
+
+---
+
 ## Building
 
-### Option A — Gradle / Android Studio
+### Option A — one-click wrapper
+
+```bat
+build.bat              :: Windows
+./build.sh             :: Linux / macOS
+build.bat --install    :: build and install on the connected device
+```
+
+### Option B — Gradle / Android Studio
 
 Open the repository in Android Studio and build the `app` module, or run `./gradlew
 :app:assembleRelease`. A Gradle wrapper properties file is included; generate the wrapper JAR
 with `gradle wrapper` if it is missing.
 
-### Option B — command line (no wrapper JAR needed)
+### Option C — command line (no wrapper JAR needed)
 
 `scripts/build.py` drives the Android SDK tools directly. It auto-detects the SDK from
 `ANDROID_HOME`, `ANDROID_SDK_ROOT` or the default install location, generates a local signing
@@ -128,13 +196,58 @@ Requires: JDK (with `javac`/`keytool`) and Android SDK build-tools + platform in
 ```
 app/src/main/java/com/opencode/rewardskip/
   Start.java                  entry point, installs hooks on Application.attach
+  LaunchNotice.java           toast shown when a scoped app opens
+  MethodDatabase.java         learned per-game reward strategies
+  Json.java                   minimal JSON reader for generic recipes
   hook/BaseHook.java          shared helper; mode-file parsing and delayed callbacks
   hook/*Hook.java             one file per ad SDK
+  hook/GenericHook.java       data-driven recipe engine
 stubs/                        minimal Xposed API stubs used by scripts/build.py
 scripts/build.py              standalone APK builder
+scripts/scan_target.py        scan an installed game and generate recipes
+config/rewardskip_generic.json  documented example recipe config
 ```
 
 ---
+
+## Gear icon (module settings)
+
+Once the module is enabled in LSPosed/Vector, a **gear icon** appears next to it in the
+framework's module list. Tapping it opens RewardSkip's own settings page where you can:
+
+- switch between **instant** and **delayed** mode (saved in the module's own
+  `SharedPreferences`, read by the hook through `XSharedPreferences`, with the
+  `/data/local/tmp/skip_mode.txt` file as a fallback)
+- open your framework manager's UI
+
+**Scope is not edited there.** Scope lives in the framework's root-only database, so it
+must be set in **LSPosed/Vector → Modules → RewardSkip → Scope**. The settings page says
+this explicitly and provides a button to jump to the manager.
+
+## Self-diagnostics
+
+To prevent silent failures like a stale entry point after a package rename:
+
+- `python scripts/doctor.py` checks that `applicationId`, the manifest package, all Java
+  package declarations and `assets/xposed_init` agree, that the entry class exists and
+  implements `IXposedHookLoadPackage`, and that Xposed meta-data is present.
+- `python scripts/doctor.py --fix` additionally rewrites the **known** files
+  (`AndroidManifest.xml`, `app/build.gradle`, `assets/xposed_init`) when they drift.
+  Anything else is only warned about — it is never silently rewritten.
+- `scripts/build.py` runs the doctor with `--fix` as a preflight check and refuses to
+  produce an APK if any errors remain. CI runs the doctor in check-only mode.
+
+At runtime, once injected into a game, the module logs a single self-check line to the
+framework log (e.g. `/data/adb/lspd/log/` under Vector, visible in the manager's log viewer):
+
+```
+RewardSkip self-check | pkg=<game package> | entry=com.opencode.rewardskip.Start |
+hooks=15/15 | mode=instant | adSDKs=[LevelPlay,AppLovin]
+```
+
+This tells you whether the entry class loaded, how many hooks installed, which mode is
+active, and which ad SDKs were actually found in that app — so you can tell at a glance
+whether a game simply has no supported ad SDK.
 
 ## Troubleshooting
 

@@ -16,6 +16,9 @@ import shutil
 import subprocess
 import sys
 import zipfile
+import re
+
+import doctor
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
@@ -68,7 +71,15 @@ def main():
     ap.add_argument("--keystore", default=str(ROOT / "rewardskip.jks"))
     ap.add_argument("--storepass", default="rewardskip")
     ap.add_argument("--alias", default="rewardskip")
+    ap.add_argument("--install", action="store_true",
+                    help="install the built APK on a connected device via adb")
+    ap.add_argument("--serial", help="adb device serial to use with --install")
     args = ap.parse_args()
+
+    # self-healing preflight: detect and auto-fix package / entry-point drift
+    # (e.g. a stale assets/xposed_init that silently disables every hook)
+    if not doctor.check(ROOT, fix=True):
+        raise SystemExit("Preflight failed - refusing to build a broken APK")
 
     sdk = find_sdk(args.sdk)
     bt = newest(sdk / "build-tools")
@@ -104,10 +115,19 @@ def main():
                 else f"{android_jar}:{work / 'stub_classes'}",
          "-d", work / "classes", *src])
 
-    # 3. classes -> DEX
+    # 3. classes -> DEX (argfile avoids Windows command-line length limits)
     classes = list((work / "classes").rglob("*.class"))
+    args_file = work / "d8.args"
+    args_file.write_text("\n".join(str(c) for c in classes), encoding="utf-8")
     run([d8, "--lib", android_jar, "--lib", work / "stub_classes",
-         "--output", work / "dex", *classes])
+         "--output", work / "dex", f"@{args_file}"])
+
+    # keep APK version in sync with app/build.gradle
+    gradle_text = (ROOT / "app" / "build.gradle").read_text(encoding="utf-8")
+    vc = re.search(r'versionCode\s+(\d+)', gradle_text)
+    vn = re.search(r'versionName\s+"([^"]+)"', gradle_text)
+    version_code = vc.group(1) if vc else "1000000"
+    version_name = vn.group(1) if vn else "1.0.0"
 
     # 4. resources / manifest -> base APK
     res_flat = work / "apk" / "res.zip"
@@ -124,8 +144,8 @@ def main():
          "-o", base,
          "--min-sdk-version", "21",
          "--target-sdk-version", "34",
-         "--version-code", "1000000",
-         "--version-name", "1.0.0"])
+         "--version-code", version_code,
+         "--version-name", version_name])
 
     # 5. inject classes.dex
     with zipfile.ZipFile(base, "a", zipfile.ZIP_DEFLATED) as z:
@@ -148,6 +168,22 @@ def main():
          "--key-pass", f"pass:{args.storepass}",
          "--out", out, aligned])
     print(f"\nBuilt {out} ({out.stat().st_size} bytes)")
+
+    if args.install:
+        pt = sdk / "platform-tools"
+        adb = next((str(p) for p in (pt / "adb.exe", pt / "adb") if p.exists()), "adb")
+        devices = subprocess.run([adb, "devices"], capture_output=True, text=True).stdout
+        if args.serial:
+            targets = [args.serial]
+        else:
+            targets = [l.split()[0] for l in devices.splitlines()
+                       if l.strip().endswith("\tdevice")]
+        if not targets:
+            raise SystemExit("No connected device found. Check 'adb devices' and USB debugging.")
+        for serial in targets:
+            print(f"\nInstalling on {serial} ...")
+            run([adb, "-s", serial, "install", "-r", str(out)])
+        print("Done. Force-stop and reopen the target games.")
 
 
 if __name__ == "__main__":

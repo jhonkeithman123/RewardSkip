@@ -5,6 +5,53 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **Launch notice** — a short styled toast appears when a scoped app or game opens,
+  showing that RewardSkip is active in it (app name, skip mode and hook count).
+  Toggle it on/off from the gear-icon settings screen; default is on.
+- **Generic recipes** — `GenericHook` reads `/data/local/tmp/rewardskip_generic.json` and
+  installs ad hooks from a JSON config, so a new game/SDK needs a config line instead of an
+  APK rebuild. Supports ad-object capture, listener capture and configurable callback firing.
+- **`scripts/scan_target.py`** — scans an installed game's APK, reports which ad SDKs and
+  reward-ad classes it contains, and generates ready-to-review recipes.
+- **`config/rewardskip_generic.json`** — documented example config.
+- **One-click builders** — `build.bat` (Windows) and `build.sh` (Linux/macOS) wrappers, plus
+  `--install` / `--serial` options on `scripts/build.py` to build and deploy in one command.
+- **Documentation set** under `docs/`: usage guide, architecture, recipe schema and FAQ.
+
+### Fixed
+
+- **AdMob rewarded ads were not being skipped**: the `FullScreenContentCallback`
+  was only captured when it was `null`, so `show()` never fired the fake reward
+  callbacks. It is now captured when non-null.
+- AdMob load callbacks were registered only for the first callback class seen;
+  hooks now key on each concrete callback class instead of the interface name.
+
+## [1.1.1] - 2026-11-23
+
+### Added
+
+- **Auto mode** (`/data/local/tmp/rewardskip_auto`) — opt in one package per line (or `*` for all). Watches one real ad to learn the game's reward flow, then skips automatically. Learned profiles (strategy, delay, click flag, success/fail counters) are persisted by `MethodDatabase` in `/data/local/tmp/rewardskip_methods.json` (or the app's private external files directory) and can be seeded from manual backend-delay config. If no strategy succeeds, the module escalates the delay or falls back to real ads.
+- **Backend-delay checkpoints** — `/data/local/tmp/rewardskip_backend_delay.txt` accepts `<package>=<seconds>,<seconds>,...` (legacy alias `/data/local/tmp/rewardskip_fastforward.txt`). `onAdDisplayed` fires immediately and reward/close callbacks fire at the first checkpoint that produces a reward signal, defeating server-side ad-duration validation with minimal waiting.
+- **Early guard** — `/data/local/tmp/rewardskip_early_guard.txt` (`<package>=<seconds>` or a bare global number) blocks ad taps made before the ad has loaded and shows a "please wait" toast instead of failing silently.
+- **Observe-only mode** — `/data/local/tmp/rewardskip_observe` lists packages whose real ad callbacks are logged without cancelling the ad, for learning and debugging new games.
+- **Per-package kill switch** — `/data/local/tmp/rewardskip_disabled_packages` disables injection entirely for listed packages (useful when observing a real ad).
+- **Load-failure feedback** — toasts on `onAdLoadFailed`, `onAdDisplayFailed`, and a 30 s load timeout, throttled to avoid spam.
+- **Duplicate-ad guard** — blocks a second ad tap while a reward is still pending, with a toast.
+- **Launch notice mirror** — `/data/local/tmp/rewardskip_notice.txt` (`on` / `off`) mirrors the gear-icon setting so injected processes can read it directly.
+
+### Changed
+
+- AppLovin MAX hook: per-ad-instance listener tracking, `REWARDED_INTER` → `REWARDED` format mapping, auto-strategy learning, checkpoint escalation and observe logging; Unity LevelPlay hook gained observe logging.
+- `scripts/build.py` now passes the class list to `d8` through an argfile to avoid Windows command-line length limits on larger builds; Xposed stub gained `hookAllConstructors`.
+
+### Notes
+
+- Sources for this release were reconstructed from the signed v1.1.1 APK (the original working tree was not uploaded); the recovered source builds cleanly with `scripts/build.py` and passes `scripts/doctor.py`.
+
 ## [1.0.0] - 2026-11-20
 
 First release of **RewardSkip**, a renamed fork of LinYuLuo's SkipRewardAd.
@@ -24,6 +71,17 @@ First release of **RewardSkip**, a renamed fork of LinYuLuo's SkipRewardAd.
   documented as an integration point for external controllers such as RamGuard.
 - Inherited upstream hooks for Google AdMob, GDT, Pangle, Kuaishou, Baidu, Sigmob,
   Unity Ads, Vungle and Fusion.
+- Gear-icon settings activity shown in the framework's module list, with mode switching
+  and a shortcut to the framework manager. Scope stays in the framework's Scope tab
+  because it is stored in root-only framework data.
+- `scripts/doctor.py` source doctor: validates package/entry-point consistency and can
+  auto-fix the known files (`AndroidManifest.xml`, `app/build.gradle`, `assets/xposed_init`)
+  with `--fix`. Warns about anything else instead of rewriting it. The build runs it as a
+  preflight and refuses to emit an APK on errors; CI runs it in check-only mode.
+- Runtime self-check line on injection reporting the target package, entry class, hook
+  count, active mode and which ad SDKs were detected in the app.
+- APK version is read from `app/build.gradle` instead of being duplicated in the build
+  script.
 - Standalone `scripts/build.py` builder (no Gradle wrapper JAR required) with
   SDK auto-detection and local signing-key generation.
 - GitHub Actions workflow that builds and uploads the signed APK.
@@ -45,6 +103,12 @@ First release of **RewardSkip**, a renamed fork of LinYuLuo's SkipRewardAd.
   `onAdDisplayed` before the reward callback, which those games require.
 - Removed the tightly-coupled fallback to RamGuard's private config directory from
   the mode reader; the module now has a single, documented mode interface.
+- `assets/xposed_init` now points to `com.opencode.rewardskip.Start`; without this,
+  Vector/LSPosed could load the APK but failed to find the renamed entry class,
+  so no hooks were ever installed.
+- Compatibility with older LSPosed (e.g. 1.9.2), which passes a null `appInfo` for
+  `system_server`: the entry point now falls back to `packageName` instead of throwing
+  before hooks are installed.
 
 ### Known limitations
 

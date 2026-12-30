@@ -1,51 +1,49 @@
 package com.opencode.rewardskip.hook;
 
 import android.content.Context;
-import java.lang.reflect.Method;
 import de.robv.android.xposed.XC_MethodHook;
 import de.robv.android.xposed.XposedBridge;
+import java.lang.reflect.Method;
 
 public class UnityAdHook2 extends UnityAdHook1 {
-    public UnityAdHook2(Context ctx) {
-        super(ctx);
+    public UnityAdHook2(Context context) {
+        super(context);
     }
-    
-    @Override
+
+    @Override // com.opencode.rewardskip.hook.UnityAdHook1, com.opencode.rewardskip.hook.BaseHook
     protected void runHook() throws Throwable {
-        claza = findClass("com.unity3d.ads.UnityAds");
-        clazb = findClass("com.unity3d.ads.IUnityAdsShowListener");
-        Method target = getOpenMethod();
-        if (claza == null || clazb == null || target == null || !getFakeEnum("com.unity3d.ads.UnityAds$UnityAdsShowCompletionState")) {
+        this.claza = findClass("com.unity3d.ads.UnityAds");
+        this.clazb = findClass("com.unity3d.ads.IUnityAdsShowListener");
+        Method openMethod = getOpenMethod();
+        if (this.claza == null || this.clazb == null || openMethod == null || !getFakeEnum("com.unity3d.ads.UnityAds$UnityAdsShowCompletionState")) {
             return;
         }
-        XposedBridge.hookAllMethods(claza, "show", new XC_MethodHook() {
-            @Override
-            protected void beforeHookedMethod(MethodHookParam param) throws Throwable {
-                for (Object obj : param.args) {
-                    if (clazb.isInstance(obj)) {
-                        listener = obj;
+        XposedBridge.hookAllMethods(this.claza, "show", new XC_MethodHook() {
+            protected void beforeHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) throws Throwable {
+                for (Object obj : methodHookParam.args) {
+                    if (UnityAdHook2.this.clazb.isInstance(obj)) {
+                        UnityAdHook2.this.listener = obj;
                         return;
                     }
                 }
             }
         });
-        XposedBridge.hookMethod(target, new XC_MethodHook() {
-            @Override
-            protected void beforeHookedMethod(MethodHookParam param) throws Throwable {
-                if (listener == null) {
+        XposedBridge.hookMethod(openMethod, new XC_MethodHook() {
+            protected void beforeHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) throws Throwable {
+                if (UnityAdHook2.this.listener == null) {
                     return;
                 }
-                for (int i = 0; i < param.args.length - 1; i++) {
-                    if (!(param.args[i] instanceof Boolean) || !(param.args[i + 1] instanceof Boolean)) {
-                        continue;
-                    }
-                    if (((Boolean) param.args[i]) && !((Boolean) param.args[i + 1])) {
-                        callMethod(listener, "onUnityAdsShowStart", "rewardedVideo");
-                        callMethod(listener, "onUnityAdsShowComplete", "rewardedVideo", fakeEnum);
-                        if (param.args[0] instanceof Integer) {
-                            param.args[0] = null;
+                for (int i = 0; i < methodHookParam.args.length - 1; i++) {
+                    if (methodHookParam.args[i] instanceof Boolean) {
+                        int i2 = i + 1;
+                        if ((methodHookParam.args[i2] instanceof Boolean) && ((Boolean) methodHookParam.args[i]).booleanValue() && !((Boolean) methodHookParam.args[i2]).booleanValue()) {
+                            UnityAdHook2.this.callMethod(UnityAdHook2.this.listener, "onUnityAdsShowStart", "rewardedVideo");
+                            UnityAdHook2.this.callMethod(UnityAdHook2.this.listener, "onUnityAdsShowComplete", "rewardedVideo", UnityAdHook2.this.fakeEnum);
+                            if (methodHookParam.args[0] instanceof Integer) {
+                                methodHookParam.args[0] = null;
+                            }
+                            UnityAdHook2.this.log("UnityAd2 - reward granted");
                         }
-                        log("UnityAd2 - reward granted");
                     }
                 }
             }

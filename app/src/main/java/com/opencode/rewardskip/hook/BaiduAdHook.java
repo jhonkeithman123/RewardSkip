@@ -1,68 +1,66 @@
 package com.opencode.rewardskip.hook;
 
 import android.content.Context;
-import java.lang.reflect.Field;
-import java.util.Objects;
 import de.robv.android.xposed.XC_MethodHook;
 import de.robv.android.xposed.XposedHelpers;
+import java.lang.reflect.Field;
 
-/**
- * NOTE: untested against current ad SDK versions
- */
 public class BaiduAdHook extends BaseHook {
-    private Field adProd, adListener;
-    public BaiduAdHook(Context ctx) {
-        super(ctx);
+    private Field adListener;
+    private Field adProd;
+
+    public BaiduAdHook(Context context) {
+        super(context);
     }
-    @Override
+
+    @Override // com.opencode.rewardskip.hook.BaseHook
     protected void runHook() throws Throwable {
-        claza = findClass("com.baidu.mobads.sdk.api.RewardVideoAd");
-        if (claza == null) {
+        this.claza = findClass("com.baidu.mobads.sdk.api.RewardVideoAd");
+        if (this.claza == null) {
             return;
         }
-        if (adProd == null || adListener == null) {
+        if (this.adProd == null || this.adListener == null) {
             try {
-                Field[] fields = claza.getDeclaredFields();
-                for (Field field : fields) {
+                for (Field field : this.claza.getDeclaredFields()) {
                     if (field.getType().getName().startsWith("com.baidu.mobads.sdk.internal.")) {
-                        adProd = field;
-                        adProd.setAccessible(true);
-                        fields = field.getType().getDeclaredFields();
-                        for (Field field1 : fields) {
-                            if (field1.getType().getName().endsWith("ScreenVideoAdListener")) {
-                                adListener = field1;
-                                adListener.setAccessible(true);
+                        this.adProd = field;
+                        this.adProd.setAccessible(true);
+                        for (Field field2 : field.getType().getDeclaredFields()) {
+                            if (field2.getType().getName().endsWith("ScreenVideoAdListener")) {
+                                this.adListener = field2;
+                                this.adListener.setAccessible(true);
                                 break;
                             }
                         }
                         break;
                     }
                 }
-                Objects.requireNonNull(adProd);
-                Objects.requireNonNull(adListener);
-            } catch (Throwable ignore) {
+                this.adProd.getClass();
+                this.adListener.getClass();
+            } catch (Throwable th) {
                 return;
             }
         }
-        XposedHelpers.findAndHookMethod(claza, "show", new XC_MethodHook() {
-            @Override
-            protected void beforeHookedMethod(MethodHookParam param) throws Throwable {
-                Object obj = adListener.get(adProd.get(param.thisObject));
+        XposedHelpers.findAndHookMethod(this.claza, "show", new Object[]{new XC_MethodHook() {
+            protected void beforeHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) throws Throwable {
+                Object obj = BaiduAdHook.this.adListener.get(BaiduAdHook.this.adProd.get(methodHookParam.thisObject));
                 if (obj != null) {
-                    callMethod(obj, "onRewardVerify", true);
-                    callMethod(obj, "playCompletion");
-                    callMethod(obj, "onAdClose", 1F);
-                    log("BD - reward granted");
-                    param.setResult(null);
+                    BaiduAdHook.this.callMethod(obj, "onRewardVerify", true);
+                    BaiduAdHook.this.callMethod(obj, "playCompletion", new Object[0]);
+                    BaiduAdHook.this.callMethod(obj, "onAdClose", Float.valueOf(1.0f));
+                    BaiduAdHook.this.log("BD - reward granted");
+                    methodHookParam.setResult((Object) null);
                 }
             }
-        });
+        }});
     }
-    @Override
+
+    @Override // com.opencode.rewardskip.hook.BaseHook
     protected String targetPackageName() {
         return null;
     }
-    @Override
+
+    @Override // com.opencode.rewardskip.hook.BaseHook
     protected boolean isTarget() {
         return true;
     }
