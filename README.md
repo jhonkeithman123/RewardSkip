@@ -126,6 +126,10 @@ For interrupted rewards or a stuck ad screen, opt a package into
 retries). The watchdog re-fires the cancelled ad's exact callbacks if no success signal arrives,
 and finishes a stuck ad activity. Set `<pkg>=0` to disable.
 
+**Stuck-ad back function:** pressing Back on known ad activities (GMA/HyprMX/Meta/Chartboost)
+force-closes the ad and re-fires the last reward callback. You can also trigger the same
+recovery manually with `adb shell touch /data/local/tmp/rewardskip_unstick` (no app restart).
+
 `rewardskip_auto` is an opt-in list: only listed packages (or `*` for all) use auto-learning; other scoped apps keep the normal instant/delayed hooks. Auto mode always shows a toast when it actually skips an ad, telling the user the reward will arrive in a few minutes. If a game validates ad duration server-side, prefer `rewardskip_backend_delay.txt` with at least a small non-zero first checkpoint (e.g. `2`) — instant (zero delay) is commonly rejected.
 
 ### Using RamGuard

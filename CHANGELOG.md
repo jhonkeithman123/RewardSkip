@@ -38,6 +38,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - AdMob load callbacks were registered only for the first callback class seen;
   hooks now key on each concrete callback class instead of the interface name.
 
+## [1.1.9] - 2026-12-30
+
+### Added
+
+- **Back/unstick escape for stuck ads**: pressing Back on known ad activities (GMA `AdActivity`,
+  HyprMX, Meta Audience Network, Chartboost) now force-closes the ad screen and re-fires the last
+  reward callback when one is pending, so the user can recover without restarting the app.
+- **Manual unstick trigger**: touching `/data/local/tmp/rewardskip_unstick`
+  (`adb shell touch /data/local/tmp/rewardskip_unstick`) triggers the same unstick action
+  (finish tracked ad activity + refire last reward callback) for cases where the UI is stuck
+  without a back-handled activity.
+
 ## [1.1.8] - 2026-12-30
 
 ### Added

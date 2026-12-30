@@ -1,5 +1,19 @@
 # RewardSkip — Release Notes
 
+## v1.1.9 (versionCode 1001009)
+
+### Added
+
+- **Back/unstick escape for stuck ads** — pressing Back on known ad activities (GMA `AdActivity`,
+  HyprMX, Meta Audience Network, Chartboost) force-closes the ad and refires the last pending
+  reward callback, so you can recover without restarting the app.
+- **Manual unstick trigger** — `adb shell touch /data/local/tmp/rewardskip_unstick` triggers the
+  same recovery (finish tracked ad activity + refire last callback).
+
+Build variants are published on the [v1.1.9 GitHub release](https://github.com/jhonkeithman123/RewardSkip/releases/tag/v1.1.9).
+
+---
+
 ## v1.1.8 (versionCode 1001008)
 
 ### Added
