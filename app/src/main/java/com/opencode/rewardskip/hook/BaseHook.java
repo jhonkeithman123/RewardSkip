@@ -173,27 +173,25 @@ public abstract class BaseHook {
     }
 
     protected final boolean autoMode() {
+        boolean otherPackagesSeen = false;
         try {
             BufferedReader bufferedReader = new BufferedReader(new FileReader("/data/local/tmp/rewardskip_auto"));
-            boolean z = false;
             while (true) {
                 String line = bufferedReader.readLine();
-                if (line != null) {
-                    String strTrim = line.trim();
-                    if (strTrim.length() != 0) {
-                        if (!strTrim.equals("*") && !strTrim.equals(this.context.getPackageName())) {
-                            z = true;
-                        }
-                        bufferedReader.close();
-                        return true;
-                    }
-                } else {
+                if (line == null) {
                     bufferedReader.close();
-                    return true ^ z;
+                    return !otherPackagesSeen;
                 }
+                String pkg = line.trim();
+                if (pkg.length() == 0) {
+                    continue;
+                }
+                if (pkg.equals("*") || pkg.equals(this.context.getPackageName())) {
+                    bufferedReader.close();
+                    return true;
+                }
+                otherPackagesSeen = true;
             }
-        } catch (FileNotFoundException e) {
-            return true;
         } catch (Throwable th) {
             return true;
         }

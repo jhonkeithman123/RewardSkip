@@ -117,7 +117,7 @@ All files live in `/data/local/tmp/` and are read at app launch (`chmod 644`):
 | `rewardskip_disabled_packages` | one package per line | Kill switch: do not inject at all |
 | `rewardskip_notice.txt` | `on` / `off` | Launch-notice toggle mirror |
 
-Auto mode always shows a toast when it actually skips an ad, telling the user the reward will arrive in a few minutes. If a game validates ad duration server-side, prefer `rewardskip_backend_delay.txt` with at least a small non-zero first checkpoint (e.g. `2`) — instant (zero delay) is commonly rejected.
+`rewardskip_auto` is an opt-in list: only listed packages (or `*` for all) use auto-learning; other scoped apps keep the normal instant/delayed hooks. Auto mode always shows a toast when it actually skips an ad, telling the user the reward will arrive in a few minutes. If a game validates ad duration server-side, prefer `rewardskip_backend_delay.txt` with at least a small non-zero first checkpoint (e.g. `2`) — instant (zero delay) is commonly rejected.
 
 ### Using RamGuard
 

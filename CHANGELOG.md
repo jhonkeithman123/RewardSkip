@@ -30,6 +30,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - AdMob load callbacks were registered only for the first callback class seen;
   hooks now key on each concrete callback class instead of the interface name.
 
+## [1.1.2] - 2026-12-29
+
+### Fixed
+
+- **Auto mode opt-in list regression**: `BaseHook.autoMode()` now scans every line of `/data/local/tmp/rewardskip_auto` as in the original v1.1.1 bytecode. The v1.1.1 recovered source returned `true` on the first non-empty line, which enabled auto-learning globally for every scoped game instead of only packages listed in the file (or `*`).
+
 ## [1.1.1] - 2026-11-23
 
 ### Added
