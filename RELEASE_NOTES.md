@@ -1,5 +1,17 @@
 # RewardSkip — Release Notes
 
+## v1.2.0 (versionCode 1002000)
+
+### Changed
+
+- **Package/module renamed** to `dev.jhonkeithman123.skipreward` (breaking identity change:
+  re-enable the module in LSPosed and re-select scope). Entry point is now
+  `dev.jhonkeithman123.skipreward.Start`.
+
+Build variants are published on the [v1.2.0 GitHub release](https://github.com/jhonkeithman123/RewardSkip/releases/tag/v1.2.0).
+
+---
+
 ## v1.1.9 (versionCode 1001009)
 
 ### Added
@@ -112,7 +124,7 @@ Fixes the auto-mode opt-in regression in the reconstructed v1.1.1 sources and sh
 
 ### Build variants
 
-Both variants are built from the same sources and carry identical `classes.dex`, version `1.1.2` (`1001002`), `minSdk 21`, `targetSdk 34`, and `assets/xposed_init` = `com.opencode.rewardskip.Start`.
+Both variants are built from the same sources and carry identical `classes.dex`, version `1.1.2` (`1001002`), `minSdk 21`, `targetSdk 34`, and `assets/xposed_init` = `dev.jhonkeithman123.skipreward.Start`.
 
 | Variant | Output | `android:debuggable` | Signing key | SHA-256 |
 | --- | --- | --- | --- | --- |
@@ -139,7 +151,7 @@ The assembler runs `scripts/doctor.py --fix` as a preflight, compiles with `java
 The release and debug APKs are signed with different keys, so only one can be installed at a time. Before switching variants or updating from an older build:
 
 ```sh
-adb uninstall com.opencode.rewardskip
+adb uninstall dev.jhonkeithman123.skipreward
 adb install outputs/release/RewardSkip-1.1.2-release.apk   # or outputs/debug/...
 ```
 

@@ -91,7 +91,7 @@ Open a scoped game, then check the framework log (Vector/LSPosed manager → Log
 `/data/adb/lspd/log/`):
 
 ```
-RewardSkip self-check | pkg=com.matteljv.uno | entry=com.opencode.rewardskip.Start |
+RewardSkip self-check | pkg=com.matteljv.uno | entry=dev.jhonkeithman123.skipreward.Start |
 hooks=15/15 | mode=instant | adSDKs=[AppLovin,LevelPlay,Mintegral,AdMob,UnityAds]
 ```
 

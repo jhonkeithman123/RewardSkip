@@ -29,7 +29,7 @@ game process starts
 LSPosed / Vector injects the module DEX
   |
   v
-assets/xposed_init  ->  com.opencode.rewardskip.Start
+assets/xposed_init  ->  dev.jhonkeithman123.skipreward.Start
   |
   v
 Start.handleLoadPackage(loadPackageParam)
@@ -81,7 +81,7 @@ that only uses one SDK — "loaded" means "installed without throwing", not "mat
 
 `BaseHook.delayedMode()` resolves in this order:
 
-1. `XSharedPreferences("com.opencode.rewardskip", "rewardskip")` → key `mode`
+1. `XSharedPreferences("dev.jhonkeithman123.skipreward", "rewardskip")` → key `mode`
 2. `/data/local/tmp/skip_mode.txt` → first line (`instant` or `delayed`)
 3. default `instant`
 
@@ -167,7 +167,7 @@ See [RECIPE_SCHEMA.md](RECIPE_SCHEMA.md) for the full field reference.
   be disabled in settings.
 - **SelfCheck** logs one line per process:
   ```
-  RewardSkip self-check | pkg=<pkg> | entry=com.opencode.rewardskip.Start |
+  RewardSkip self-check | pkg=<pkg> | entry=dev.jhonkeithman123.skipreward.Start |
   hooks=15/15 | mode=instant | adSDKs=[AppLovin,AdMob]
   ```
   `adSDKs` is derived from which known SDK classes exist in the app, independent of whether

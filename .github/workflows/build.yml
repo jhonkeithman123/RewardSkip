@@ -1,4 +1,4 @@
-name: Build RewardSkip
+﻿name: Build RewardSkip
 
 on:
   push:
@@ -18,11 +18,10 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install SDK packages
-        run: sdkmanager "platforms;android-34" "build-tools;35.0.0"
+      - name: Install Android SDK packages
+        run: |
+          yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+          "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;35.0.0"
 
       - name: Source doctor (package / entry-point consistency)
         run: python3 scripts/doctor.py

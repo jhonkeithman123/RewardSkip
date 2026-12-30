@@ -38,6 +38,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - AdMob load callbacks were registered only for the first callback class seen;
   hooks now key on each concrete callback class instead of the interface name.
 
+## [1.2.0] - 2026-12-30
+
+### Changed
+
+- **Package/module renamed** to `dev.jhonkeithman123.skipreward` (breaking identity change:
+  LSPosed scope must be re-enabled for the new module package). Xposed entry point updated to
+  `dev.jhonkeithman123.skipreward.Start`.
+
 ## [1.1.9] - 2026-12-30
 
 ### Added
@@ -184,7 +192,7 @@ First release of **RewardSkip**, a renamed fork of LinYuLuo's SkipRewardAd.
 ### Changed
 
 - Renamed project from **SkipRewardAd** to **RewardSkip** and package from
-  `cn.xylin.skiprewardad` to `com.opencode.rewardskip` everywhere.
+  `cn.xylin.skiprewardad` to `dev.jhonkeithman123.skipreward` everywhere.
 - Rebranded app label, description, Gradle project name and translations.
 - Bumped `compileSdk`/`targetSdk` from 32 to 34; version set to `1.0.0` (`1000000`).
 - Added `NOTICE.md`-style attribution in `NOTICE` and a README fork notice, keeping
@@ -198,7 +206,7 @@ First release of **RewardSkip**, a renamed fork of LinYuLuo's SkipRewardAd.
   `onAdDisplayed` before the reward callback, which those games require.
 - Removed the tightly-coupled fallback to RamGuard's private config directory from
   the mode reader; the module now has a single, documented mode interface.
-- `assets/xposed_init` now points to `com.opencode.rewardskip.Start`; without this,
+- `assets/xposed_init` now points to `dev.jhonkeithman123.skipreward.Start`; without this,
   Vector/LSPosed could load the APK but failed to find the renamed entry class,
   so no hooks were ever installed.
 - Compatibility with older LSPosed (e.g. 1.9.2), which passes a null `appInfo` for

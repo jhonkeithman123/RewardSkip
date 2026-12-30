@@ -5,11 +5,11 @@ plugins {
 android {
     compileSdk 34
     defaultConfig {
-        applicationId "com.opencode.rewardskip"
+        applicationId "dev.jhonkeithman123.skipreward"
         minSdk 21
         targetSdk 34
-        versionCode 1001009
-        versionName "1.1.9"
+        versionCode 1002000
+        versionName "1.2.0"
     }
     buildTypes {
         release {

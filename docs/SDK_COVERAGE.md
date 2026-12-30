@@ -43,7 +43,7 @@ Rise, Sharethrough, Sonobi, TripleLift, Yieldmo, YieldOne, Adjoe, RevU, OfferTor
 2. If the SDK uses a standard `setListener`/`showAd` rewarded API, enable the generated recipe in
    `recipe.json` and push it to `/data/local/tmp/rewardskip_generic.json` (no APK rebuild).
 3. If the SDK needs custom logic (like HyprMX or GMA), add a `BaseHook` subclass in
-   `app/src/main/java/com/opencode/rewardskip/hook/`, register it in `Start.java`, add its marker
+   `app/src/main/java/dev/jhonkeithman123/skipreward/hook/`, register it in `Start.java`, add its marker
    to `SelfCheck.java` and `config/sdk_catalog.json`, then assemble with `build.bat` / `./build.sh`.
 
 > Hooks should only be written against a real APK sample and an observed real-ad callback flow;

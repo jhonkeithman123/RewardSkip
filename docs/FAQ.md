@@ -13,7 +13,7 @@ without actually playing the ad, so the in-game reward is credited immediately.
 
 **Is this the original SkipRewardAd?**
 No. RewardSkip is a renamed, cleaned fork of LinYuLuo's SkipRewardAd, with a new package
-(`com.opencode.rewardskip`) and GPL-2.0-or-later license. See [NOTICE](../NOTICE).
+(`dev.jhonkeithman123.skipreward`) and GPL-2.0-or-later license. See [NOTICE](../NOTICE).
 
 **Does it need internet?**
 No. The module makes no network requests. The scanner script only talks to your device via adb.

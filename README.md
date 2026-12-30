@@ -227,7 +227,7 @@ Requires: JDK (with `javac`/`keytool`) and Android SDK build-tools + platform in
 ## Project structure
 
 ```
-app/src/main/java/com/opencode/rewardskip/
+app/src/main/java/dev/jhonkeithman123/skipreward/
   Start.java                  entry point, installs hooks on Application.attach
   LaunchNotice.java           toast shown when a scoped app opens
   MethodDatabase.java         learned per-game reward strategies
@@ -279,7 +279,7 @@ At runtime, once injected into a game, the module logs a single self-check line 
 framework log (e.g. `/data/adb/lspd/log/` under Vector, visible in the manager's log viewer):
 
 ```
-RewardSkip self-check | pkg=<game package> | entry=com.opencode.rewardskip.Start |
+RewardSkip self-check | pkg=<game package> | entry=dev.jhonkeithman123.skipreward.Start |
 hooks=15/15 | mode=instant | adSDKs=[LevelPlay,AppLovin]
 ```
 

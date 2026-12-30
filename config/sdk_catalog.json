@@ -5,7 +5,7 @@
     "Clean names follow the attached 2026 provider list.",
     "marker_class / marker_prefix are Android DEX class names used for detection; null means no verified standalone class marker yet.",
     "Bidding/exchange partners are usually mediated demand rather than standalone rewarded-video SDKs; they are credited through the mediation platform's hook (AdMob, AppLovin MAX, Unity LevelPlay).",
-    "Native hook = built-in Java hook in app/src/main/java/com/opencode/rewardskip/hook/. Recipe = data-driven recipe via /data/local/tmp/rewardskip_generic.json."
+    "Native hook = built-in Java hook in app/src/main/java/dev/jhonkeithman123/skipreward/hook/. Recipe = data-driven recipe via /data/local/tmp/rewardskip_generic.json."
   ],
   "sdks": [
     {"name": "Google AdMob", "category": "mediation", "support": "native", "marker_class": "com.google.android.gms.ads.rewarded.RewardedAd", "hook": "GoogleAdHook1"},
