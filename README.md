@@ -119,6 +119,12 @@ All files live in `/data/local/tmp/` and are read at app launch (`chmod 644`):
 | `rewardskip_observe` | one package per line | Log real ad callbacks without cancelling the ad |
 | `rewardskip_disabled_packages` | one package per line | Kill switch: do not inject at all |
 | `rewardskip_notice.txt` | `on` / `off` | Launch-notice toggle mirror |
+| `rewardskip_failsafe.txt` | `<pkg>=<seconds>[,<retries>]` | Fail-safe watchdog: retry reward callbacks / finish stuck ad activity if no reward arrives |
+
+For interrupted rewards or a stuck ad screen, opt a package into
+`/data/local/tmp/rewardskip_failsafe.txt`, e.g. `com.example.game=20,3` (20 s timeout, up to 3
+retries). The watchdog re-fires the cancelled ad's exact callbacks if no success signal arrives,
+and finishes a stuck ad activity. Set `<pkg>=0` to disable.
 
 `rewardskip_auto` is an opt-in list: only listed packages (or `*` for all) use auto-learning; other scoped apps keep the normal instant/delayed hooks. Auto mode always shows a toast when it actually skips an ad, telling the user the reward will arrive in a few minutes. If a game validates ad duration server-side, prefer `rewardskip_backend_delay.txt` with at least a small non-zero first checkpoint (e.g. `2`) — instant (zero delay) is commonly rejected.
 

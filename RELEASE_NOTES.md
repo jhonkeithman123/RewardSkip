@@ -1,5 +1,20 @@
 # RewardSkip — Release Notes
 
+## v1.1.8 (versionCode 1001008)
+
+### Added
+
+- **Opt-in fail-safe watchdog** (`RewardWatchdog.java`) for interrupted rewards, stuck ad
+  activities, and ads that fail to credit. Configure `/data/local/tmp/rewardskip_failsafe.txt`
+  with `<package>=<timeoutSeconds>[,<retries>]` (e.g. `com.example.game=20,3`). The watchdog
+  re-fires a cancelled ad's exact callbacks up to `retries` times if no success signal is seen,
+  and finishes known ad activities left on screen past the timeout. AppLovin AUTO/checkpoint
+  successes disarm it.
+
+Build variants are published on the [v1.1.8 GitHub release](https://github.com/jhonkeithman123/RewardSkip/releases/tag/v1.1.8).
+
+---
+
 ## v1.1.7 (versionCode 1001007)
 
 ### Added

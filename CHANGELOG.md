@@ -38,6 +38,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - AdMob load callbacks were registered only for the first callback class seen;
   hooks now key on each concrete callback class instead of the interface name.
 
+## [1.1.8] - 2026-12-30
+
+### Added
+
+- **Opt-in fail-safe watchdog** (`RewardWatchdog.java`) for interrupted rewards, stuck ad
+  activities, and ads that fail to credit:
+  - `/data/local/tmp/rewardskip_failsafe.txt` with `<package>=<timeoutSeconds>[,<retries>]`
+    (retries 0–3, default 2; timeout 0 disables).
+  - When a hook cancels an ad and fires its callbacks, the watchdog re-fires the exact same
+    idempotent callback sequence after the timeout if no reward success signal was observed
+    (2 s / 5 s / 10 s between retries), logging `RewardSkip FAILSAFE: retry N/...`.
+  - Known ad activities (`AdActivity`, HyprMX, Meta Audience Network, Chartboost) are finished
+    automatically if still on screen past the timeout with no success signal.
+  - AppLovin AUTO/checkpoint successes call `markSuccess()` so the watchdog disarms.
+
 ## [1.1.7] - 2026-12-30
 
 ### Added

@@ -130,7 +130,7 @@ public class HyprMXHook extends BaseHook {
                 final boolean hasReward = HyprMXHook.this.rewardedClassPresent
                         || hasMethod(listener, "onAdRewarded");
                 final String[] reward = HyprMXHook.this.rewardArgs();
-                Runnable fire = new Runnable() {
+                final Runnable fire = new Runnable() {
                     @Override
                     public void run() {
                         HyprMXHook.this.callMethod(listener, "onAdStarted", place);
@@ -147,6 +147,7 @@ public class HyprMXHook extends BaseHook {
                 } else {
                     fire.run();
                 }
+                HyprMXHook.this.armFailsafe("HyprMX", fire);
                 param.setResult(null);
                 XposedBridge.log("RewardSkip: HyprMX showAd cancelled | listener=" + listenerName
                         + " | reward=" + (hasReward ? reward[0] + ":" + reward[1] : "none"));

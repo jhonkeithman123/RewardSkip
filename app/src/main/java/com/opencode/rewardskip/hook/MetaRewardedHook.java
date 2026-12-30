@@ -76,9 +76,16 @@ public class MetaRewardedHook extends BaseHook {
                             + " listener=" + listener.getClass().getName() + " — ad NOT cancelled");
                     return;
                 }
-                MetaRewardedHook.this.callMethod(listener, "onLoggingImpression", ad);
-                MetaRewardedHook.this.callMethod(listener, "onRewardedVideoCompleted");
-                MetaRewardedHook.this.callMethod(listener, "onRewardedVideoClosed");
+                final Runnable fire = new Runnable() {
+                    @Override
+                    public void run() {
+                        MetaRewardedHook.this.callMethod(listener, "onLoggingImpression", ad);
+                        MetaRewardedHook.this.callMethod(listener, "onRewardedVideoCompleted");
+                        MetaRewardedHook.this.callMethod(listener, "onRewardedVideoClosed");
+                    }
+                };
+                fire.run();
+                MetaRewardedHook.this.armFailsafe("Meta", fire);
                 param.setResult(Boolean.TRUE);
                 XposedBridge.log("RewardSkip: Meta RewardedVideoAd show cancelled | listener="
                         + listener.getClass().getName());

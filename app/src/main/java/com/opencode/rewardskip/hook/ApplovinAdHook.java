@@ -326,6 +326,9 @@ public class ApplovinAdHook extends BaseHook {
                                         Object[] objArr5 = new Object[i3];
                                         objArr5[0] = maxAd;
                                         sb2.append(" r=").append(i2).append(" c=").append(zCallMethod2 ? 1 : 0).append(" h=").append(applovinAdHook5.callMethod(obj3, "onAdHidden", objArr5) ? 1 : 0);
+                                        if (i2 == 1) {
+                                            ApplovinAdHook.this.markRewardSuccess();
+                                        }
                                     } else {
                                         ApplovinAdHook.this.getHandler().postDelayed(new Runnable() {
                                             @Override // java.lang.Runnable
@@ -546,6 +549,7 @@ public class ApplovinAdHook extends BaseHook {
                 if (ApplovinAdHook.this.loadCount > i || ApplovinAdHook.this.autoJsCount > i2) {
                     ApplovinAdHook.this.rewardPending = false;
                     ApplovinAdHook.this.dbRecord(ApplovinAdHook.this.currentProfile(), true);
+                    ApplovinAdHook.this.markRewardSuccess();
                     XposedBridge.log("RewardSkip AUTO: success signal seen — keeping " + ApplovinAdHook.this.currentProfile());
                 } else {
                     ApplovinAdHook.this.dbRecord(ApplovinAdHook.this.currentProfile(), false);
@@ -609,6 +613,7 @@ public class ApplovinAdHook extends BaseHook {
                         public void run() {
                             if (ApplovinAdHook.this.loadCount > i3) {
                                 ApplovinAdHook.this.rewardPending = false;
+                                ApplovinAdHook.this.markRewardSuccess();
                                 XposedBridge.log("RewardSkip CHECKPOINT success at " + i2 + "s, pending cleared");
                             } else {
                                 XposedBridge.log("RewardSkip CHECKPOINT " + i2 + "s no signal, escalating");

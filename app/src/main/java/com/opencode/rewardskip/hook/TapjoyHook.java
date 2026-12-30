@@ -45,13 +45,20 @@ public class TapjoyHook extends BaseHook {
                     return;
                 }
                 if (listener != null && listenerClass.isInstance(listener)) {
-                    TapjoyHook.this.callMethod(listener, "onContentShow", place);
-                    if (videoListener != null) {
-                        TapjoyHook.this.callMethod(videoListener, "onVideoStart", place);
-                        TapjoyHook.this.callMethod(videoListener, "onVideoComplete", place);
-                    }
-                    TapjoyHook.this.callMethod(listener, "onRewardRequest", place, null, "reward", Integer.valueOf(1));
-                    TapjoyHook.this.callMethod(listener, "onContentDismiss", place);
+                    final Runnable fire = new Runnable() {
+                        @Override
+                        public void run() {
+                            TapjoyHook.this.callMethod(listener, "onContentShow", place);
+                            if (videoListener != null) {
+                                TapjoyHook.this.callMethod(videoListener, "onVideoStart", place);
+                                TapjoyHook.this.callMethod(videoListener, "onVideoComplete", place);
+                            }
+                            TapjoyHook.this.callMethod(listener, "onRewardRequest", place, null, "reward", Integer.valueOf(1));
+                            TapjoyHook.this.callMethod(listener, "onContentDismiss", place);
+                        }
+                    };
+                    fire.run();
+                    TapjoyHook.this.armFailsafe("Tapjoy", fire);
                     param.setResult(null);
                     XposedBridge.log("RewardSkip: Tapjoy showContent cancelled | listener="
                             + listener.getClass().getName());

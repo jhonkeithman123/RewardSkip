@@ -3,6 +3,7 @@ package com.opencode.rewardskip.hook;
 import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
+import com.opencode.rewardskip.RewardWatchdog;
 import de.robv.android.xposed.XposedBridge;
 import de.robv.android.xposed.XposedHelpers;
 import java.io.BufferedReader;
@@ -87,6 +88,14 @@ public abstract class BaseHook {
             i++;
         }
         XposedBridge.log(this.buffer.toString());
+    }
+
+    protected final void armFailsafe(String sdk, Runnable refire) {
+        RewardWatchdog.arm(this.context.getPackageName(), sdk, refire);
+    }
+
+    protected final void markRewardSuccess() {
+        RewardWatchdog.markSuccess(this.context.getPackageName());
     }
 
     protected final Handler getHandler() {

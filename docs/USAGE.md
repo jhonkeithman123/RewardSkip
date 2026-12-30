@@ -217,6 +217,7 @@ package name, manifest, Java packages or `xposed_init` entry point disagree.
 | Ad closes but no reward (server-validated game) | Backend requires a non-zero gap after `onAdDisplayed` | Add `<package>=2,5,10` to `/data/local/tmp/rewardskip_backend_delay.txt`, or enable `rewardskip_auto` |
 | "Ad is still loading" toast | Ad tapped before load completed | Increase `<package>=10` in `/data/local/tmp/rewardskip_early_guard.txt` |
 | Want to inspect a real ad flow | Need an unhooked baseline | Add the package to `/data/local/tmp/rewardskip_observe` (logs callbacks, does not cancel) or `/data/local/tmp/rewardskip_disabled_packages` (no injection) |
+| Interrupted reward / stuck ad screen | Callback not credited or ad activity never closed | Add `<pkg>=20,3` to `/data/local/tmp/rewardskip_failsafe.txt` (`chmod 644`) and restart the game; watch for `RewardSkip FAILSAFE` lines in the framework log |
 
 ### Server-side reward validation
 

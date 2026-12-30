@@ -1,7 +1,9 @@
 package com.opencode.rewardskip;
 
+import android.app.Activity;
 import android.app.Application;
 import android.content.Context;
+import android.os.Bundle;
 import com.opencode.rewardskip.hook.ApplovinAdHook;
 import com.opencode.rewardskip.hook.BaiduAdHook;
 import com.opencode.rewardskip.hook.FusionAdHook;
@@ -206,6 +208,7 @@ public class Start implements IXposedHookLoadPackage {
                 Start.lambda$startHook$19(context);
             }
         }, "TapjoyHook");
+        armAdActivityWatchdog();
         SelfCheck.report(context, this.loadedHooks, 20);
         LaunchNotice.show(context, this.loadedHooks, 20);
     }
@@ -288,5 +291,24 @@ public class Start implements IXposedHookLoadPackage {
 
     static /* synthetic */ void lambda$startHook$19(Context context) {
         new TapjoyHook(context);
+    }
+
+    private void armAdActivityWatchdog() {
+        try {
+            XposedHelpers.findAndHookMethod(Activity.class, "onCreate", Bundle.class, new XC_MethodHook() {
+                @Override
+                protected void afterHookedMethod(XC_MethodHook.MethodHookParam param) {
+                    Activity act = (Activity) param.thisObject;
+                    String name = act.getClass().getName();
+                    if (name.equals("com.google.android.libraries.ads.mobile.sdk.common.AdActivity")
+                            || name.startsWith("com.hyprmx.android.sdk.activity.")
+                            || name.equals("com.facebook.ads.AudienceNetworkActivity")
+                            || name.equals("com.chartboost.sdk.CBImpressionActivity")) {
+                        RewardWatchdog.handleStuckActivity(act);
+                    }
+                }
+            });
+        } catch (Throwable ignore) {
+        }
     }
 }

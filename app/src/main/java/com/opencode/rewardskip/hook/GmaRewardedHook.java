@@ -105,7 +105,7 @@ public class GmaRewardedHook extends BaseHook {
                                         final Object fListener = listener;
                                         final Object fCallback = callback;
                                         final Object fReward = reward;
-                                        Runnable fire = new Runnable() {
+                                        final Runnable fire = new Runnable() {
                                             @Override
                                             public void run() {
                                                 GmaRewardedHook.this.callMethod(fCallback, "onAdShowedFullScreenContent");
@@ -125,6 +125,7 @@ public class GmaRewardedHook extends BaseHook {
                                             fire.run();
                                             XposedBridge.log("RewardSkip: GMA RewardedAd show cancelled | reward=" + reward);
                                         }
+                                        GmaRewardedHook.this.armFailsafe("GMA", fire);
                                         showParam.setResult(null);
                                     }
                                 });

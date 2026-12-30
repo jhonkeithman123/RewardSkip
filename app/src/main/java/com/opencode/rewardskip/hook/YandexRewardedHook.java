@@ -95,10 +95,17 @@ public class YandexRewardedHook extends BaseHook {
                                                     + " — ad NOT cancelled");
                                             return;
                                         }
-                                        YandexRewardedHook.this.callMethod(listener, "onAdShown");
-                                        YandexRewardedHook.this.callMethod(listener, "onRewarded",
-                                                YandexRewardedHook.this.makeReward(rewardClass));
-                                        YandexRewardedHook.this.callMethod(listener, "onAdDismissed");
+                                        final Runnable fire = new Runnable() {
+                                            @Override
+                                            public void run() {
+                                                YandexRewardedHook.this.callMethod(listener, "onAdShown");
+                                                YandexRewardedHook.this.callMethod(listener, "onRewarded",
+                                                        YandexRewardedHook.this.makeReward(rewardClass));
+                                                YandexRewardedHook.this.callMethod(listener, "onAdDismissed");
+                                            }
+                                        };
+                                        fire.run();
+                                        YandexRewardedHook.this.armFailsafe("Yandex", fire);
                                         showParam.setResult(null);
                                         XposedBridge.log("RewardSkip: Yandex RewardedAd show cancelled | listener="
                                                 + listener.getClass().getName());
