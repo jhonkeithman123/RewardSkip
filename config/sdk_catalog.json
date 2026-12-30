@@ -22,7 +22,7 @@
     {"name": "TopOn / AnyThink", "category": "mediation", "support": "detect-only", "marker_class": "com.anythink.core.api.ATAdInfo"},
 
     {"name": "Unity Ads", "category": "network", "support": "native", "marker_class": "com.unity3d.ads.UnityAds", "hook": "UnityAdHook1"},
-    {"name": "Meta Audience Network", "category": "network", "support": "detect-only", "marker_class": "com.facebook.ads.RewardedVideoAd"},
+    {"name": "Meta Audience Network", "category": "network", "support": "native", "marker_class": "com.facebook.ads.RewardedVideoAd", "hook": "MetaRewardedHook"},
     {"name": "Mintegral", "category": "network", "support": "native", "marker_class": "com.mbridge.msdk.reward.player.MBRewardVideoActivity", "hook": "MintegralAdHook"},
     {"name": "Liftoff Monetize (Vungle)", "category": "network", "support": "native", "marker_class": "com.vungle.warren.Vungle", "hook": "VungleAdHook"},
     {"name": "Pangle", "category": "network", "support": "native", "marker_class": "com.bytedance.sdk.openadsdk.TTRewardVideoAd", "hook": "TTAdHook"},
@@ -38,7 +38,7 @@
     {"name": "MobileFuse", "category": "network", "support": "detect-only", "marker_class": "com.mobilefuse.sdk.MobileFuse"},
     {"name": "Verve (HyBid / PubNative)", "category": "network", "support": "detect-only", "marker_class": "net.pubnative.lite.sdk.HyBid"},
     {"name": "Smaato", "category": "network", "support": "detect-only", "marker_class": "com.smaato.sdk.core.Smaato"},
-    {"name": "Yandex Ads", "category": "network", "support": "detect-only", "marker_class": "com.yandex.mobile.ads.rewarded.RewardedAd"},
+    {"name": "Yandex Ads", "category": "network", "support": "native", "marker_class": "com.yandex.mobile.ads.rewarded.RewardedAd", "hook": "YandexRewardedHook"},
     {"name": "LINE Ads Network (LY Corporation)", "category": "network", "support": "detect-only", "marker_class": null},
     {"name": "Maio", "category": "network", "support": "detect-only", "marker_class": "jp.maio.sdk.android.MaioAds"},
     {"name": "myTarget", "category": "network", "support": "detect-only", "marker_class": "com.my.target.ads.MyTarget"},

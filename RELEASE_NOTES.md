@@ -1,5 +1,22 @@
 # RewardSkip — Release Notes
 
+## v1.1.5 (versionCode 1001005)
+
+### Added
+
+- **Meta Audience Network hook** (`MetaRewardedHook.java`) — captures the listener from
+  `RewardedVideoAd.buildLoadAdConfig().withAdListener(...)` and fires `onLoggingImpression`,
+  `onRewardedVideoCompleted`, `onRewardedVideoClosed` before cancelling `RewardedVideoAd.show`.
+- **Yandex Ads hook** (`YandexRewardedHook.java`) — captures the listener from
+  `RewardedAdLoader.loadAd(...)` / `setAdEventListener` and fires `onAdShown`, `onRewarded`
+  (with a `Reward` proxy returning `reward:1`), and `onAdDismissed` before cancelling `show`.
+- Both added to `SelfCheck`, `config/sdk_catalog.json` (support `native`), and scanner recipe
+  templates. Hook count is now 19/19.
+
+Build variants are published on the [v1.1.5 GitHub release](https://github.com/jhonkeithman123/RewardSkip/releases/tag/v1.1.5).
+
+---
+
 ## v1.1.4 (versionCode 1001004)
 
 ### Summary

@@ -73,6 +73,20 @@ KNOWN = {
             {"method": "onUserEarnedReward", "on": "arg"},
             {"method": "onAdDismissedFullScreenContent", "on": "listener"},
         ], "", ""),
+    "com/facebook/ads/RewardedVideoAd": (
+        "Meta Audience Network", "com.facebook.ads.RewardedVideoAd",
+        "", "withAdListener", "show", [
+            {"method": "onLoggingImpression", "on": "listener"},
+            {"method": "onRewardedVideoCompleted", "on": "listener"},
+            {"method": "onRewardedVideoClosed", "on": "listener"},
+        ], "", ""),
+    "com/yandex/mobile/ads/rewarded/RewardedAd": (
+        "Yandex Ads", "com.yandex.mobile.ads.rewarded.RewardedAd",
+        "", "setAdEventListener", "show", [
+            {"method": "onAdShown", "on": "listener"},
+            {"method": "onRewarded", "on": "arg"},
+            {"method": "onAdDismissed", "on": "listener"},
+        ], "", ""),
     "com/vungle/warren/Vungle": (
         "Vungle", "com.vungle.warren.Vungle", "", "", "playAd", [], "", ""),
     "com/bytedance/sdk/openadsdk/TTRewardVideoAd": (

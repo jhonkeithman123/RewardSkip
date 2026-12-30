@@ -34,6 +34,7 @@ See [CHANGELOG.md](CHANGELOG.md) for release notes.
   - Unity LevelPlay (`LevelPlayRewardedAd`)
   - Mintegral (`MBRewardVideoActivity` and reward handlers)
   - HyprMX (`Placement.showAd` / `HyprMXRewardedShowListener`, used by Raft / Ocean Nomad)
+  - Meta Audience Network (`RewardedVideoAd`), Yandex Ads (`RewardedAd`)
   - Google AdMob (legacy `RewardedAd` and newer GMA SDK `RewardedAd`), GDT, Pangle/穿山甲,
     Kuaishou, Baidu, Sigmob, Unity Ads, Vungle, Fusion
 - **Generic recipes** — add support for a new game/SDK by editing a JSON file on the device,

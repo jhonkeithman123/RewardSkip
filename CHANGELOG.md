@@ -38,6 +38,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - AdMob load callbacks were registered only for the first callback class seen;
   hooks now key on each concrete callback class instead of the interface name.
 
+## [1.1.5] - 2026-12-30
+
+### Added
+
+- **Meta Audience Network hook** (`MetaRewardedHook.java`) — captures the listener from
+  `RewardedVideoAd.buildLoadAdConfig().withAdListener(...)`, fires `onLoggingImpression`,
+  `onRewardedVideoCompleted`, `onRewardedVideoClosed`, and cancels `RewardedVideoAd.show`.
+- **Yandex Ads hook** (`YandexRewardedHook.java`) — captures the listener from
+  `RewardedAdLoader.loadAd(...).onAdLoaded(...)` / `setAdEventListener`, fires `onAdShown`,
+  `onRewarded` (with a `Reward` proxy returning `reward:1`), `onAdDismissed`, and cancels `show`.
+- Both hooks added to `SelfCheck`, `config/sdk_catalog.json` (support `native`), and
+  `scripts/scan_target.py` recipe templates; hook count is now 19/19.
+
 ## [1.1.4] - 2026-12-30
 
 ### Added
