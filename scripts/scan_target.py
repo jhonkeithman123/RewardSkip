@@ -87,6 +87,14 @@ KNOWN = {
             {"method": "onRewarded", "on": "arg"},
             {"method": "onAdDismissed", "on": "listener"},
         ], "", ""),
+    "com/tapjoy/TJPlacement": (
+        "Tapjoy", "com.tapjoy.TJPlacement",
+        "", "getListener", "showContent", [
+            {"method": "onContentShow", "on": "listener"},
+            {"method": "onVideoComplete", "on": "listener"},
+            {"method": "onRewardRequest", "on": "listener"},
+            {"method": "onContentDismiss", "on": "listener"},
+        ], "", ""),
     "com/vungle/warren/Vungle": (
         "Vungle", "com.vungle.warren.Vungle", "", "", "playAd", [], "", ""),
     "com/bytedance/sdk/openadsdk/TTRewardVideoAd": (

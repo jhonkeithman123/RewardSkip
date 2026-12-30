@@ -57,7 +57,7 @@
     {"name": "Baidu Mobads", "category": "china", "support": "native", "marker_class": "com.baidu.mobads.sdk.api.RewardVideoAd", "hook": "BaiduAdHook"},
     {"name": "Sigmob", "category": "china", "support": "native", "marker_class": "com.sigmob.windad.rewardVideo.WindRewardVideoAd", "hook": "SigmobAdHook"},
 
-    {"name": "Tapjoy", "category": "offerwall", "support": "detect-only", "marker_class": "com.tapjoy.Tapjoy"},
+    {"name": "Tapjoy", "category": "offerwall", "support": "native", "marker_class": "com.tapjoy.TJPlacement", "hook": "TapjoyHook"},
     {"name": "Adjoe (Playtime)", "category": "offerwall", "support": "detect-only", "marker_class": null},
     {"name": "RevU", "category": "offerwall", "support": "detect-only", "marker_class": null},
     {"name": "OfferToro", "category": "offerwall", "support": "detect-only", "marker_class": null},

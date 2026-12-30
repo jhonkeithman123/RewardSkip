@@ -8,8 +8,8 @@ android {
         applicationId "com.opencode.rewardskip"
         minSdk 21
         targetSdk 34
-        versionCode 1001006
-        versionName "1.1.6"
+        versionCode 1001007
+        versionName "1.1.7"
     }
     buildTypes {
         release {

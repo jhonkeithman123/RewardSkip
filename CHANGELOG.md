@@ -38,6 +38,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - AdMob load callbacks were registered only for the first callback class seen;
   hooks now key on each concrete callback class instead of the interface name.
 
+## [1.1.7] - 2026-12-30
+
+### Added
+
+- **Tapjoy hook** (`TapjoyHook.java`) — hooks `TJPlacement.showContent()`, fires
+  `onContentShow`, `onVideoStart`/`onVideoComplete` on the video listener (if present),
+  `onRewardRequest(placement, null, "reward", 1)` and `onContentDismiss`, then cancels the
+  content. Verified against `com.tapjoy.TJPlacement` bytecode in the Raft APK.
+- Tapjoy added to `SelfCheck`, `config/sdk_catalog.json` (support `native`), and scanner
+  recipe templates; hook count is now 20/20.
+
 ## [1.1.6] - 2026-12-30
 
 ### Fixed

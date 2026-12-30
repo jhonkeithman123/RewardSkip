@@ -17,6 +17,7 @@ import com.opencode.rewardskip.hook.MintegralAdHook;
 import com.opencode.rewardskip.hook.MetaRewardedHook;
 import com.opencode.rewardskip.hook.SigmobAdHook;
 import com.opencode.rewardskip.hook.TTAdHook;
+import com.opencode.rewardskip.hook.TapjoyHook;
 import com.opencode.rewardskip.hook.YandexRewardedHook;
 import com.opencode.rewardskip.hook.UnityAdHook1;
 import com.opencode.rewardskip.hook.UnityAdHook2;
@@ -199,8 +200,14 @@ public class Start implements IXposedHookLoadPackage {
                 Start.lambda$startHook$18(context);
             }
         }, "YandexRewardedHook");
-        SelfCheck.report(context, this.loadedHooks, 19);
-        LaunchNotice.show(context, this.loadedHooks, 19);
+        safeHook(new Runnable() {
+            @Override // java.lang.Runnable
+            public final void run() {
+                Start.lambda$startHook$19(context);
+            }
+        }, "TapjoyHook");
+        SelfCheck.report(context, this.loadedHooks, 20);
+        LaunchNotice.show(context, this.loadedHooks, 20);
     }
 
     static /* synthetic */ void lambda$startHook$0(Context context) {
@@ -277,5 +284,9 @@ public class Start implements IXposedHookLoadPackage {
 
     static /* synthetic */ void lambda$startHook$18(Context context) {
         new YandexRewardedHook(context);
+    }
+
+    static /* synthetic */ void lambda$startHook$19(Context context) {
+        new TapjoyHook(context);
     }
 }

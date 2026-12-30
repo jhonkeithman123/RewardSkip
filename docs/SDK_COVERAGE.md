@@ -18,15 +18,15 @@ Source: `ad-provider-sdks-updated-2026.txt` (checked 2026-12-30). Machine-readab
 AppLovin MAX, Google AdMob (legacy `gms.ads`), Google Mobile Ads (GMA) SDK, Unity LevelPlay /
 ironSource, Unity Ads, Mintegral, Liftoff Monetize (Vungle), Pangle / CSJ, Tencent GDT /
 Youlianghui, Kuaishou Ads, Baidu Mobads, Sigmob, GDT variant 2, Kuaishou variant 2, HyprMX,
-GMA Rewarded, Meta Audience Network, Yandex Ads, plus the data-driven generic recipe engine
-(19/19 hooks).
+GMA Rewarded, Meta Audience Network, Yandex Ads, Tapjoy, plus the data-driven generic recipe
+engine (20/20 hooks).
 
 ## Detect-only SDKs with verified class markers
 
 Digital Turbine FairBid, Appodeal, AdMost (AMR), Nimbus, Chartboost Mediation, TopOn/AnyThink,
 Chartboost, InMobi, Moloco, DT Exchange (Fyber), BidMachine, BIGO Ads,
 Amazon Publisher Services (APS), Ogury, MobileFuse, Verve (HyBid), Smaato, Maio,
-myTarget, Vpon, Start.io, AppNext, LoopMe, Criteo, Google IMA SDK, Tapjoy, Kidoz,
+myTarget, Vpon, Start.io, AppNext, LoopMe, Criteo, Google IMA SDK, Kidoz,
 SuperAwesome (AwesomeAds), Prebid Mobile, PubMatic OpenWrap, Equativ, Taboola, CloudX, Tappx.
 
 ## Mediated demand (no standalone hook needed)

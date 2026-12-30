@@ -1,5 +1,17 @@
 # RewardSkip — Release Notes
 
+## v1.1.7 (versionCode 1001007)
+
+### Added
+
+- **Tapjoy hook** (`TapjoyHook.java`) — cancels `TJPlacement.showContent()` and fires
+  `onContentShow`, `onVideoStart`/`onVideoComplete`, `onRewardRequest` and `onContentDismiss`.
+  Verified against `com.tapjoy.TJPlacement` bytecode in the Raft APK; hook count is now 20/20.
+
+Build variants are published on the [v1.1.7 GitHub release](https://github.com/jhonkeithman123/RewardSkip/releases/tag/v1.1.7).
+
+---
+
 ## v1.1.6 (versionCode 1001006)
 
 ### Fixed
