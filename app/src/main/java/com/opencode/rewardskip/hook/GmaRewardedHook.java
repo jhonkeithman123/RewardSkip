@@ -4,6 +4,7 @@ import android.content.Context;
 import de.robv.android.xposed.XC_MethodHook;
 import de.robv.android.xposed.XposedBridge;
 import de.robv.android.xposed.XposedHelpers;
+import java.lang.reflect.Method;
 
 /** Hooks the newer Google Mobile Ads (GMA) SDK RewardedAd. */
 public class GmaRewardedHook extends BaseHook {
@@ -25,6 +26,24 @@ public class GmaRewardedHook extends BaseHook {
     @Override
     protected String targetPackageName() {
         return null;
+    }
+
+    /** Hook show(Activity, OnUserEarnedRewardListener) wherever it is declared in the hierarchy. */
+    private void hookShow(Class<?> start, Class<?> earnedListener, XC_MethodHook callback) {
+        for (Class<?> c = start; c != null && c != Object.class; c = c.getSuperclass()) {
+            boolean found = false;
+            Method[] methods = c.getDeclaredMethods();
+            for (int i = 0; i < methods.length; i++) {
+                Method m = methods[i];
+                Class<?>[] params = m.getParameterTypes();
+                if ("show".equals(m.getName()) && params.length == 2 && params[1].equals(earnedListener)) {
+                    XposedBridge.hookMethod(m, callback);
+                    found = true;
+                }
+            }
+            if (found) return;
+        }
+        XposedBridge.log("RewardSkip: GMA show method not found in hierarchy of " + start.getName());
     }
 
     @Override
@@ -65,7 +84,7 @@ public class GmaRewardedHook extends BaseHook {
                                 if (GmaRewardedHook.this.observe) {
                                     XposedBridge.log("RewardSkip OBSERVE GMA loaded " + name);
                                 }
-                                XposedBridge.hookAllMethods(ad.getClass(), "show", new XC_MethodHook() {
+                                hookShow(ad.getClass(), earnedListener, new XC_MethodHook() {
                                     @Override
                                     protected void beforeHookedMethod(XC_MethodHook.MethodHookParam showParam) {
                                         if (showParam.args == null || showParam.args.length < 2) {
@@ -83,14 +102,30 @@ public class GmaRewardedHook extends BaseHook {
                                         if (callback == null) {
                                             return;
                                         }
-                                        GmaRewardedHook.this.callMethod(callback, "onAdShowedFullScreenContent");
-                                        GmaRewardedHook.this.callMethod(callback, "onAdImpression");
-                                        if (reward != null && listener != null && earnedListener.isInstance(listener)) {
-                                            GmaRewardedHook.this.callMethod(listener, "onUserEarnedReward", reward);
+                                        final Object fListener = listener;
+                                        final Object fCallback = callback;
+                                        final Object fReward = reward;
+                                        Runnable fire = new Runnable() {
+                                            @Override
+                                            public void run() {
+                                                GmaRewardedHook.this.callMethod(fCallback, "onAdShowedFullScreenContent");
+                                                GmaRewardedHook.this.callMethod(fCallback, "onAdImpression");
+                                                if (fReward != null && fListener != null && earnedListener.isInstance(fListener)) {
+                                                    GmaRewardedHook.this.callMethod(fListener, "onUserEarnedReward", fReward);
+                                                }
+                                                GmaRewardedHook.this.callMethod(fCallback, "onAdDismissedFullScreenContent");
+                                            }
+                                        };
+                                        int[] delays = GmaRewardedHook.this.backendDelays();
+                                        if (delays.length > 0 && delays[0] > 0) {
+                                            GmaRewardedHook.this.getHandler().postDelayed(fire, delays[0] * 1000L);
+                                            XposedBridge.log("RewardSkip: GMA RewardedAd show cancelled | delayed "
+                                                    + delays[0] + "s | reward=" + reward);
+                                        } else {
+                                            fire.run();
+                                            XposedBridge.log("RewardSkip: GMA RewardedAd show cancelled | reward=" + reward);
                                         }
-                                        GmaRewardedHook.this.callMethod(callback, "onAdDismissedFullScreenContent");
                                         showParam.setResult(null);
-                                        XposedBridge.log("RewardSkip: GMA RewardedAd show cancelled | reward=" + reward);
                                     }
                                 });
                             }

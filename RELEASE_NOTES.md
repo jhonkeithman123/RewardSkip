@@ -1,5 +1,21 @@
 # RewardSkip — Release Notes
 
+## v1.1.6 (versionCode 1001006)
+
+### Fixed
+
+- **GMA Rewarded hook hierarchy**: `show(Activity, OnUserEarnedRewardListener)` is declared on the
+  superclass (`ads_mobile_sdk.lo` in Raft's GMA SDK), not on the concrete ad class
+  (`ads_mobile_sdk.ns2`). `GmaRewardedHook` now walks the class hierarchy to hook `show` wherever
+  declared, so GMA rewarded ads in Raft are cancelled and credited instead of playing.
+- **GMA Rewarded backend delay**: honors `/data/local/tmp/rewardskip_backend_delay.txt`
+  (`<pkg>=<seconds>`) so `onAdShowedFullScreenContent` / `onUserEarnedReward` /
+  `onAdDismissedFullScreenContent` can fire after a small non-zero delay for server-validated games.
+
+Build variants are published on the [v1.1.6 GitHub release](https://github.com/jhonkeithman123/RewardSkip/releases/tag/v1.1.6).
+
+---
+
 ## v1.1.5 (versionCode 1001005)
 
 ### Added

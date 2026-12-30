@@ -38,6 +38,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - AdMob load callbacks were registered only for the first callback class seen;
   hooks now key on each concrete callback class instead of the interface name.
 
+## [1.1.6] - 2026-12-30
+
+### Fixed
+
+- **GMA Rewarded hook**: `show(Activity, OnUserEarnedRewardListener)` is declared on the superclass
+  (`ads_mobile_sdk.lo` in Raft's GMA SDK), not on the concrete ad class (`ads_mobile_sdk.ns2`).
+  `GmaRewardedHook` now walks the class hierarchy to hook `show` wherever declared.
+- **GMA Rewarded backend delay**: honors `/data/local/tmp/rewardskip_backend_delay.txt`
+  (`<pkg>=<seconds>`) so reward/close callbacks can fire after a small non-zero delay for
+  server-validated games.
+
 ## [1.1.5] - 2026-12-30
 
 ### Added
