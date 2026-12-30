@@ -1,0 +1,76 @@
+# RewardSkip — Release Notes
+
+## v1.1.4 (versionCode 1001004)
+
+### Summary
+
+Adds native hooks for the two ad SDKs used by **Raft Survival: Ocean Nomad** (`ocean.nomad.survival.simulator`), plus a full 2026 catalog of ad providers for detection and recipe generation.
+
+### Added
+
+- **HyprMX hook** (`HyprMXHook.java`) — hooks `com.hyprmx.android.sdk.placement.*.showAd(HyprMXShowListener)` and fires `onAdStarted`, `onAdImpression`, `onAdRewarded`, `onAdClosed(placement, true)` before cancelling the ad. Optional `/data/local/tmp/rewardskip_hyprmx_reward.txt` (`<rewardName>:<rewardValue>`) overrides the default `reward:1`.
+- **GMA Rewarded hook** (`GmaRewardedHook.java`) — hooks the newer Google Mobile Ads SDK `com.google.android.libraries.ads.mobile.sdk.rewarded.RewardedAd.show(Activity, OnUserEarnedRewardListener)`, fires `onAdShowedFullScreenContent`, `onAdImpression`, `onUserEarnedReward` with the ad's real `RewardItem`, and `onAdDismissedFullScreenContent`, then cancels the `AdActivity`.
+- **`config/sdk_catalog.json`** and scanner integration — clean-name catalog of the 2026 ad-provider list with detection markers and support status. `scripts/scan_target.py` now reports detected providers from the catalog; `SelfCheck` reports `HyprMX` and `GmaRewarded`; hook count is 17/17.
+
+### Build variants
+
+Assemble with `build.bat` / `./build.sh` / `python scripts/assemble.py` (see below). Release and debug APKs of v1.1.4 are published on the [v1.1.4 GitHub release](https://github.com/jhonkeithman123/RewardSkip/releases/tag/v1.1.4) with SHA-256 digests in `outputs/manifest.json`.
+
+---
+
+## v1.1.2 (versionCode 1001002)
+
+### Summary
+
+Fixes the auto-mode opt-in regression in the reconstructed v1.1.1 sources and ships **two APK variants** produced together by the assembler.
+
+### Fixed
+
+- `BaseHook.autoMode()` now scans the entire `/data/local/tmp/rewardskip_auto` list, matching the original v1.1.1 bytecode. Only listed packages (or `*`) enter auto-learning; all other scoped apps keep the normal instant/delayed hooks. In v1.1.1's recovered source, an early `return true` enabled auto-learning globally for every scoped game, causing unconfigured games to play real ads to "learn".
+- `scripts/assemble.py` added: builds release and debug variants in one pass and writes `outputs/manifest.json` with version, size, SHA-256 and keystore per variant. `scripts/build.py` remains as a legacy single-APK wrapper.
+
+### Features carried from v1.1.1
+
+- **Auto mode** (`/data/local/tmp/rewardskip_auto`) with learned per-game profiles in `MethodDatabase` (`/data/local/tmp/rewardskip_methods.json`).
+- **Backend-delay checkpoints** (`/data/local/tmp/rewardskip_backend_delay.txt`, e.g. `<pkg>=2,5,10`) for server-validated rewards.
+- **Early guard** (`/data/local/tmp/rewardskip_early_guard.txt`), **observe-only mode** (`/data/local/tmp/rewardskip_observe`), and **per-package kill switch** (`/data/local/tmp/rewardskip_disabled_packages`).
+- Load-failure toasts, duplicate-ad guard, launch-notice mirror (`/data/local/tmp/rewardskip_notice.txt`), AppLovin MAX per-ad-instance tracking and `REWARDED_INTER` → `REWARDED` mapping.
+
+### Build variants
+
+Both variants are built from the same sources and carry identical `classes.dex`, version `1.1.2` (`1001002`), `minSdk 21`, `targetSdk 34`, and `assets/xposed_init` = `com.opencode.rewardskip.Start`.
+
+| Variant | Output | `android:debuggable` | Signing key | SHA-256 |
+| --- | --- | --- | --- | --- |
+| release | `outputs/release/RewardSkip-1.1.2-release.apk` | `false` | release keystore (`rewardskip.jks`, `REWARDSKIP_KEYSTORE` or `--keystore`) | `5f26c03437eb4e05037ebcf320ea16aa02f49e1f9e6aac3c2bcdf8de8d7e3f3f` |
+| debug | `outputs/debug/RewardSkip-1.1.2-debug.apk` | `true` | `~/.android/debug.keystore` (standard Android debug key) | `731f46c6e5c8078315b49bb9b44a3eb5b4be66d41147bfcf351906245aafc947` |
+
+GitHub release: https://github.com/jhonkeithman123/RewardSkip/releases/tag/v1.1.2
+
+### Building both variants
+
+```bat
+build.bat                            :: Windows — assemble release + debug into outputs\
+./build.sh                           :: Linux / macOS — assemble release + debug into outputs/
+python scripts/assemble.py           :: same, directly
+python scripts/assemble.py --variant debug
+python scripts/assemble.py --install --variant debug
+python scripts/assemble.py --keystore /path/to/rewardskip.jks
+```
+
+The assembler runs `scripts/doctor.py --fix` as a preflight, compiles with `javac`, dexes with `d8` (argfile), links resources/manifest with `aapt2`, aligns with `zipalign`, signs with `apksigner`, and writes `outputs/manifest.json`. `outputs/` and `build/` are gitignored; no APKs or keystores are committed.
+
+### Installing
+
+The release and debug APKs are signed with different keys, so only one can be installed at a time. Before switching variants or updating from an older build:
+
+```sh
+adb uninstall com.opencode.rewardskip
+adb install outputs/release/RewardSkip-1.1.2-release.apk   # or outputs/debug/...
+```
+
+Then in LSPosed/Vector → Modules → RewardSkip: enable the module, select your games in **Scope**, force-stop and reopen them. Verify the `RewardSkip self-check` line in the framework log (`/data/adb/lspd/log/verbose_*.log`) and the launch toast.
+
+---
+
+For full change history see [CHANGELOG.md](CHANGELOG.md); configuration details are in [README.md](README.md) and [docs/USAGE.md](docs/USAGE.md).

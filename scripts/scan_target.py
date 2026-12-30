@@ -59,6 +59,20 @@ KNOWN = {
         ], "", ""),
     "com/unity3d/ads/UnityAds": (
         "Unity Ads", "com.unity3d.ads.UnityAds", "", "", "show", [], "", ""),
+    "com/hyprmx/android/sdk/core/HyprMX": (
+        "HyprMX", "com.hyprmx.android.sdk.placement.Placement",
+        "", "showAd", "showAd", [
+            {"method": "onAdStarted", "on": "listener"},
+            {"method": "onAdRewarded", "on": "listener"},
+            {"method": "onAdClosed", "on": "listener"},
+        ], "", ""),
+    "com/google/android/libraries/ads/mobile/sdk/rewarded/RewardedAd": (
+        "GMA Rewarded", "com.google.android.libraries.ads.mobile.sdk.rewarded.RewardedAd",
+        "", "setAdEventCallback", "show", [
+            {"method": "onAdShowedFullScreenContent", "on": "listener"},
+            {"method": "onUserEarnedReward", "on": "arg"},
+            {"method": "onAdDismissedFullScreenContent", "on": "listener"},
+        ], "", ""),
     "com/vungle/warren/Vungle": (
         "Vungle", "com.vungle.warren.Vungle", "", "", "playAd", [], "", ""),
     "com/bytedance/sdk/openadsdk/TTRewardVideoAd": (
@@ -131,6 +145,14 @@ def dex_strings(zf, name):
     return set(re.findall(r"[ -~]{4,}", data.decode("latin-1")))
 
 
+def load_catalog():
+    p = pathlib.Path(__file__).resolve().parent.parent / "config" / "sdk_catalog.json"
+    try:
+        return json.loads(p.read_text(encoding="utf-8")).get("sdks", [])
+    except Exception:
+        return []
+
+
 def scan(apk_paths, pkg):
     all_strings = set()
     for apk in apk_paths:
@@ -143,6 +165,16 @@ def scan(apk_paths, pkg):
     for marker, info in KNOWN.items():
         if any(marker.replace("/", ".") in s or marker in s for s in all_strings):
             detected.append((info[0], marker, info))
+
+    extra = []
+    for entry in load_catalog():
+        marker = entry.get("marker_class")
+        if not marker or "..." in marker:
+            continue
+        dotted = marker.replace("/", ".")
+        slashed = dotted.replace(".", "/")
+        if any(dotted in s or slashed in s for s in all_strings):
+            extra.append((entry["name"], marker, entry.get("support", "detect-only")))
 
     # candidate reward classes from the game's own package
     pkg_path = pkg.replace(".", "/")
@@ -160,7 +192,7 @@ def scan(apk_paths, pkg):
                 candidates.add(cls.replace("/", "."))
 
     methods = sorted({w for w in CALLBACK_WORDS if any(w in s for s in all_strings)})
-    return detected, sorted(candidates), methods
+    return detected, extra, sorted(candidates), methods
 
 
 def make_recipe(pkg, detected, candidates, methods):
@@ -220,7 +252,7 @@ def main():
     work = pathlib.Path(tempfile.mkdtemp(prefix="rs_scan_"))
     try:
         apks = pull_apks(adb, args.serial, args.package, work)
-        detected, candidates, methods = scan(apks, args.package)
+        detected, extra, candidates, methods = scan(apks, args.package)
     finally:
         shutil.rmtree(work, ignore_errors=True)
 
@@ -228,7 +260,13 @@ def main():
     print("\nDetected ad SDKs:")
     for name, marker, _ in detected:
         print("  - %s (%s)" % (name, marker))
-    if not detected:
+    seen_markers = {m.replace("/", ".") for _, m, _ in detected}
+    for name, marker, support in extra:
+        if marker.replace("/", ".") in seen_markers:
+            continue
+        seen_markers.add(marker.replace("/", "."))
+        print("  - %s (%s) [%s]" % (name, marker, support))
+    if not detected and not extra:
         print("  (none of the known SDK markers matched)")
 
     print("\nReward-ad classes in the app's own package:")

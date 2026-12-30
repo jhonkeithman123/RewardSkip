@@ -8,7 +8,9 @@ import com.opencode.rewardskip.hook.FusionAdHook;
 import com.opencode.rewardskip.hook.GdtAdHook1;
 import com.opencode.rewardskip.hook.GdtAdHook2;
 import com.opencode.rewardskip.hook.GenericHook;
+import com.opencode.rewardskip.hook.GmaRewardedHook;
 import com.opencode.rewardskip.hook.GoogleAdHook1;
+import com.opencode.rewardskip.hook.HyprMXHook;
 import com.opencode.rewardskip.hook.KsAdHook;
 import com.opencode.rewardskip.hook.LevelPlayHook;
 import com.opencode.rewardskip.hook.MintegralAdHook;
@@ -171,8 +173,20 @@ public class Start implements IXposedHookLoadPackage {
                 Start.lambda$startHook$14(context);
             }
         }, "GenericHook");
-        SelfCheck.report(context, this.loadedHooks, 15);
-        LaunchNotice.show(context, this.loadedHooks, 15);
+        safeHook(new Runnable() {
+            @Override // java.lang.Runnable
+            public final void run() {
+                Start.lambda$startHook$15(context);
+            }
+        }, "HyprMXHook");
+        safeHook(new Runnable() {
+            @Override // java.lang.Runnable
+            public final void run() {
+                Start.lambda$startHook$16(context);
+            }
+        }, "GmaRewardedHook");
+        SelfCheck.report(context, this.loadedHooks, 17);
+        LaunchNotice.show(context, this.loadedHooks, 17);
     }
 
     static /* synthetic */ void lambda$startHook$0(Context context) {
@@ -233,5 +247,13 @@ public class Start implements IXposedHookLoadPackage {
 
     static /* synthetic */ void lambda$startHook$14(Context context) {
         new GenericHook(context);
+    }
+
+    static /* synthetic */ void lambda$startHook$15(Context context) {
+        new HyprMXHook(context);
+    }
+
+    static /* synthetic */ void lambda$startHook$16(Context context) {
+        new GmaRewardedHook(context);
     }
 }

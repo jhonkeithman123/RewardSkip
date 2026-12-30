@@ -33,7 +33,9 @@ See [CHANGELOG.md](CHANGELOG.md) for release notes.
   - AppLovin MAX (`MaxRewardedAd`) — including the Unity `MaxUnityAdManager` bridge
   - Unity LevelPlay (`LevelPlayRewardedAd`)
   - Mintegral (`MBRewardVideoActivity` and reward handlers)
-  - Google AdMob, GDT, Pangle/穿山甲, Kuaishou, Baidu, Sigmob, Unity Ads, Vungle, Fusion
+  - HyprMX (`Placement.showAd` / `HyprMXRewardedShowListener`, used by Raft / Ocean Nomad)
+  - Google AdMob (legacy `RewardedAd` and newer GMA SDK `RewardedAd`), GDT, Pangle/穿山甲,
+    Kuaishou, Baidu, Sigmob, Unity Ads, Vungle, Fusion
 - **Generic recipes** — add support for a new game/SDK by editing a JSON file on the device,
   with no APK rebuild. A scanner reports which SDK a game uses and generates the recipe.
 - No UI, no network access, no permissions.
@@ -161,13 +163,31 @@ class or method name.
 
 ## Building
 
-### Option A — one-click wrapper
+### Option A — one-click assembler (recommended)
 
 ```bat
-build.bat              :: Windows
-./build.sh             :: Linux / macOS
-build.bat --install    :: build and install on the connected device
+build.bat                           :: Windows: assemble release + debug into outputs\
+./build.sh                          :: Linux / macOS: assemble release + debug into outputs/
+build.bat --variant debug            :: debug only
+build.bat --install                  :: assemble and install release on the connected device
+build.bat --install --variant debug  :: assemble and install debug
 ```
+
+The assembler places signed APKs in `outputs/` and writes `outputs/manifest.json`:
+
+```
+outputs/
+  release/RewardSkip-<version>-release.apk   (debuggable=false, release keystore)
+  debug/RewardSkip-<version>-debug.apk       (debuggable=true, ~/.android/debug.keystore)
+  manifest.json                             (version, size, sha256, keystore per variant)
+```
+
+The release keystore defaults to `rewardskip.jks` in the repo root (or `REWARDSKIP_KEYSTORE` /
+`--keystore`); it is generated on first build if missing and is gitignored. Back it up to keep
+in-place updates working. `outputs/` and `build/` are gitignored.
+
+See [RELEASE_NOTES.md](RELEASE_NOTES.md) for the current release's variant table, checksums and
+install instructions.
 
 ### Option B — Gradle / Android Studio
 
@@ -177,15 +197,17 @@ with `gradle wrapper` if it is missing.
 
 ### Option C — command line (no wrapper JAR needed)
 
-`scripts/build.py` drives the Android SDK tools directly. It auto-detects the SDK from
-`ANDROID_HOME`, `ANDROID_SDK_ROOT` or the default install location, generates a local signing
-key, and produces a signed APK:
+`scripts/assemble.py` drives the Android SDK tools directly. It auto-detects the SDK from
+`ANDROID_HOME`, `ANDROID_SDK_ROOT` or the default install location, generates signing keys if
+missing, and assembles both variants into `outputs/`:
 
 ```sh
-python scripts/build.py
-# or
-python scripts/build.py --sdk /path/to/android-sdk --out RewardSkip.apk
+python scripts/assemble.py
+python scripts/assemble.py --variant debug --install
+python scripts/assemble.py --keystore /path/to/rewardskip.jks --sdk /path/to/android-sdk
 ```
+
+`scripts/build.py` remains as a legacy single-APK wrapper (`--out RewardSkip.apk`).
 
 Requires: JDK (with `javac`/`keytool`) and Android SDK build-tools + platform installed.
 
@@ -202,11 +224,16 @@ app/src/main/java/com/opencode/rewardskip/
   hook/BaseHook.java          shared helper; mode-file parsing and delayed callbacks
   hook/*Hook.java             one file per ad SDK
   hook/GenericHook.java       data-driven recipe engine
-stubs/                        minimal Xposed API stubs used by scripts/build.py
-scripts/build.py              standalone APK builder
+stubs/                        minimal Xposed API stubs used by scripts/assemble.py
+scripts/assemble.py           release/debug APK assembler -> outputs/
+scripts/build.py              legacy single-APK builder wrapper
 scripts/scan_target.py        scan an installed game and generate recipes
 config/rewardskip_generic.json  documented example recipe config
+config/sdk_catalog.json         2026 ad-provider detection catalog
+docs/SDK_COVERAGE.md             SDK support tiers and how to add support
 ```
+
+See [docs/SDK_COVERAGE.md](docs/SDK_COVERAGE.md) for the 2026 ad-provider list and current support status.
 
 ---
 

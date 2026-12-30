@@ -5,6 +5,7 @@
 *.class
 *.dex
 build/
+outputs/
 target/
 .gradle/
 local.properties

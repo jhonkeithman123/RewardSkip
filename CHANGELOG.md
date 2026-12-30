@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Release/debug APK assembler** (`scripts/assemble.py`) — builds both variants with `build.bat` /
+  `./build.sh` and places signed APKs in `outputs/release/` and `outputs/debug/` alongside
+  `outputs/manifest.json` (version, size, SHA-256, keystore). Debug APKs are marked
+  `android:debuggable="true"` and signed with `~/.android/debug.keystore`; release APKs use
+  `rewardskip.jks` / `REWARDSKIP_KEYSTORE` / `--keystore`. CI now uploads `outputs/`.
+  `scripts/build.py` remains as a legacy single-APK wrapper. See [RELEASE_NOTES.md](RELEASE_NOTES.md)
+  for the current variant table, checksums and install notes.
+
 - **Launch notice** — a short styled toast appears when a scoped app or game opens,
   showing that RewardSkip is active in it (app name, skip mode and hook count).
   Toggle it on/off from the gear-icon settings screen; default is on.
@@ -29,6 +37,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   callbacks. It is now captured when non-null.
 - AdMob load callbacks were registered only for the first callback class seen;
   hooks now key on each concrete callback class instead of the interface name.
+
+## [1.1.4] - 2026-12-30
+
+### Added
+
+- **GMA Rewarded hook** (`GmaRewardedHook.java`) — hooks the newer Google Mobile Ads SDK
+  (`com.google.android.libraries.ads.mobile.sdk.rewarded.RewardedAd.show`), fires
+  `onAdShowedFullScreenContent`, `onAdImpression`, `onUserEarnedReward` with the ad's real
+  `RewardItem`, and `onAdDismissedFullScreenContent`, then cancels the ad activity. Needed by
+  games such as Raft / Ocean Nomad that serve rewarded ads through GMA SDK's `AdActivity`.
+- GMA Rewarded added to `SelfCheck` SDK detection and `scripts/scan_target.py` markers; hook
+  count is now 17/17.
+
+## [1.1.3] - 2026-12-30
+
+### Added
+
+- **HyprMX hook** (`HyprMXHook.java`) — hooks `com.hyprmx.android.sdk.placement.*.showAd(HyprMXShowListener)` and fires `onAdStarted`, `onAdImpression`, `onAdRewarded` (when the listener implements `HyprMXRewardedShowListener`), and `onAdClosed(placement, true)` before cancelling the real ad. Fixes rewarded ads in Raft / Ocean Nomad (`ocean.nomad.survival.simulator`), which uses HyprMX. Optional `/data/local/tmp/rewardskip_hyprmx_reward.txt` (`<rewardName>:<rewardValue>`) overrides the default `reward:1`. Observe-only mode logs real callback arguments.
+- HyprMX added to `SelfCheck` SDK detection and `scripts/scan_target.py` markers; hook count is now 16/16.
 
 ## [1.1.2] - 2026-12-29
 

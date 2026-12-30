@@ -3,6 +3,7 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Member;
 public final class XposedHelpers {
     public static Class<?> findClassIfExists(String className, ClassLoader classLoader) { return null; }
+    public static Class<?> findClass(String className, ClassLoader classLoader) { return null; }
     public static Object callMethod(Object obj, String methodName, Object... args) { return null; }
     public static Object callStaticMethod(Class<?> clazz, String methodName, Object... args) { return null; }
     public static XC_MethodHook.Unhook findAndHookMethod(Class<?> clazz, String methodName, Object... parameterTypesAndCallback) { return null; }
