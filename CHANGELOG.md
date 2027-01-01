@@ -38,6 +38,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - AdMob load callbacks were registered only for the first callback class seen;
   hooks now key on each concrete callback class instead of the interface name.
 
+## [1.2.1] - 2027-01-01
+
+### Fixed
+
+- **Failsafe now works on AppLovin MAX / Unity games and Raft**: failsafe config supports a
+  `*=<seconds>[,<retries>]` fallback, and `ApplovinAdHook` arms `RewardWatchdog` on instant
+  cancel, checkpoint and AUTO skip with an idempotent callback refire.
+- **`onRewardedVideoCompleted` fired on interface-default listeners** (e.g. MAX Unity
+  `MaxUnityAdManager`) via `MaxRewardedAdListener` interface dispatch, fixing
+  `r=1 c=0 h=1` cancellations that never credited.
+- **Stuck-ad cancel / Back escape works for in-app (Unity/IL2CPP) overlays**: manual
+  `/data/local/tmp/rewardskip_unstick` or `/data/local/tmp/rewardskip_cancel_ad`, Back on an
+  ad activity, or a failsafe retry now finishes known ad activities **and** injects a synthetic
+  Back key into the top activity to dismiss in-app ad/loading overlays (including Raft's mod
+  loader), then refires the last Java reward callback if one exists.
+- Ad-activity detection broadened to all major SDK activity packages; global `onResume`
+  tracks the top activity.
+
 ## [1.2.0] - 2026-12-30
 
 ### Changed

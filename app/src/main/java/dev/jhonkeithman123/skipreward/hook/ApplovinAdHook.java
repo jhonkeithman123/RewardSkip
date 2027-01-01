@@ -285,6 +285,15 @@ public class ApplovinAdHook extends BaseHook {
                                     methodHookParam.setResult((Object) null);
                                     ApplovinAdHook.this.rewardPending = true;
                                     ApplovinAdHook.this.showDelayNotice();
+                                    final Object[] checkpointListeners = array;
+                                    ApplovinAdHook.this.armFailsafe("AppLovin", new Runnable() {
+                                        @Override
+                                        public void run() {
+                                            for (Object listener : checkpointListeners) {
+                                                ApplovinAdHook.this.fireRewardCallbacks(listener, maxAd);
+                                            }
+                                        }
+                                    });
                                     ApplovinAdHook.this.fireCheckpoint(array, 0);
                                     return;
                                 }
@@ -321,7 +330,10 @@ public class ApplovinAdHook extends BaseHook {
                                         ApplovinAdHook applovinAdHook4 = ApplovinAdHook.this;
                                         Object[] objArr4 = new Object[i3];
                                         objArr4[0] = maxAd;
-                                        boolean zCallMethod2 = applovinAdHook4.callMethod(obj3, "onRewardedVideoCompleted", objArr4);
+                                        boolean zCallMethod2 = applovinAdHook4.callMethod(obj3, "onRewardedVideoCompleted", objArr4)
+                                                || applovinAdHook4.callInterfaceMethod(obj3,
+                                                        "com.applovin.mediation.MaxRewardedAdListener",
+                                                        "onRewardedVideoCompleted", maxAd);
                                         ApplovinAdHook applovinAdHook5 = ApplovinAdHook.this;
                                         Object[] objArr5 = new Object[i3];
                                         objArr5[0] = maxAd;
@@ -346,6 +358,15 @@ public class ApplovinAdHook extends BaseHook {
                                     i3 = 1;
                                 }
                                 XposedBridge.log(sb2.toString());
+                                final Object[] cancelledListeners = array;
+                                ApplovinAdHook.this.armFailsafe("AppLovin", new Runnable() {
+                                    @Override
+                                    public void run() {
+                                        for (Object listener : cancelledListeners) {
+                                            ApplovinAdHook.this.fireRewardCallbacks(listener, maxAd);
+                                        }
+                                    }
+                                });
                                 return;
                             }
                             return;
@@ -524,12 +545,33 @@ public class ApplovinAdHook extends BaseHook {
             }
         }
         XposedBridge.log("RewardSkip AUTO: skipping ad with " + currentProfile() + " (click=" + this.strategyClick + ", adInstance=" + System.identityHashCode(methodHookParam.thisObject) + ", ad=" + System.identityHashCode(obj) + ")");
+        armFailsafe("AppLovin", new Runnable() {
+            @Override
+            public void run() {
+                fireAutoReward(objArr, obj);
+            }
+        });
         getHandler().postDelayed(new Runnable() {
             @Override // java.lang.Runnable
             public void run() {
                 ApplovinAdHook.this.fireAutoReward(objArr, obj);
             }
         }, ((long) this.strategyDelay) * 1000);
+    }
+
+    /** Idempotent full AppLovin rewarded callback sequence (used by skip and failsafe refire). */
+    private void fireRewardCallbacks(Object listener, Object maxAd) {
+        callInterfaceMethod(listener, "com.applovin.mediation.MaxAdListener", "onAdDisplayed", maxAd);
+        callInterfaceMethod(listener, "com.applovin.mediation.MaxRewardedAdListener", "onRewardedVideoStarted", maxAd);
+        if (this.defReward != null) {
+            callMethod(listener, "onUserRewarded", maxAd, this.defReward);
+        }
+        boolean completed = callMethod(listener, "onRewardedVideoCompleted", maxAd)
+                || callInterfaceMethod(listener, "com.applovin.mediation.MaxRewardedAdListener", "onRewardedVideoCompleted", maxAd);
+        callMethod(listener, "onAdHidden", maxAd);
+        if (completed) {
+            markRewardSuccess();
+        }
     }
 
     public void fireAutoReward(final Object[] objArr, final Object obj) {

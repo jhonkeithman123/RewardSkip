@@ -1,5 +1,21 @@
 # RewardSkip — Release Notes
 
+## v1.2.1 (versionCode 1002001)
+
+### Fixed
+
+- Failsafe watches AppLovin MAX/Unity skips too, supports `*=<seconds>[,<retries>]` fallback,
+  and fires `onRewardedVideoCompleted` on interface-default listeners (fixes `r=1 c=0` skips).
+- Stuck-ad cancel now injects a synthetic Back key into the top activity (Unity/IL2CPP overlays
+  such as Raft's mod loader) in addition to finishing known ad activities and refiring the last
+  Java reward callback. Trigger with `adb shell touch /data/local/tmp/rewardskip_unstick`
+  (or `/data/local/tmp/rewardskip_cancel_ad`) or Back on an ad screen.
+- Enabled on Raft via `/data/local/tmp/rewardskip_failsafe.txt` (`ocean.nomad.survival.simulator=20,3`).
+
+Build variants are published on the [v1.2.1 GitHub release](https://github.com/jhonkeithman123/RewardSkip/releases/tag/v1.2.1).
+
+---
+
 ## v1.2.0 (versionCode 1002000)
 
 ### Changed

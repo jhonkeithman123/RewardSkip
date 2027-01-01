@@ -299,11 +299,42 @@ public class Start implements IXposedHookLoadPackage {
             XposedHelpers.findAndHookMethod(Activity.class, "onCreate", Bundle.class, new XC_MethodHook() {
                 @Override
                 protected void afterHookedMethod(XC_MethodHook.MethodHookParam param) {
-                    final Activity act = (Activity) param.thisObject;
+                    Activity act = (Activity) param.thisObject;
                     String name = act.getClass().getName();
-                    if (isKnownAdActivity(name)) {
+                    if (isAdActivity(name)) {
+                        XposedBridge.log("RewardSkip: ad activity opened " + name);
                         RewardWatchdog.handleStuckActivity(act);
-                        hookBackToUnstick(act);
+                    }
+                }
+            });
+        } catch (Throwable ignore) {
+        }
+        try {
+            XposedHelpers.findAndHookMethod(Activity.class, "onResume", new XC_MethodHook() {
+                @Override
+                protected void afterHookedMethod(XC_MethodHook.MethodHookParam param) {
+                    Activity act = (Activity) param.thisObject;
+                    RewardWatchdog.trackTopActivity(act.getPackageName(), act);
+                }
+            });
+        } catch (Throwable ignore) {
+        }
+        try {
+            XposedHelpers.findAndHookMethod(Activity.class, "dispatchKeyEvent", android.view.KeyEvent.class, new XC_MethodHook() {
+                @Override
+                protected void beforeHookedMethod(XC_MethodHook.MethodHookParam param) {
+                    android.view.KeyEvent ev = (android.view.KeyEvent) param.args[0];
+                    if (ev == null || ev.getKeyCode() != android.view.KeyEvent.KEYCODE_BACK
+                            || ev.getAction() != android.view.KeyEvent.ACTION_UP) {
+                        return;
+                    }
+                    Activity act = (Activity) param.thisObject;
+                    String name = act.getClass().getName();
+                    if (isAdActivity(name) && RewardWatchdog.configFor(act.getPackageName()) != null) {
+                        XposedBridge.log("RewardSkip: back key on ad activity " + name + ", unsticking");
+                        RewardWatchdog.unstick(act.getPackageName(), "back-key");
+                        try { act.finish(); } catch (Throwable ignore) { }
+                        param.setResult(Boolean.TRUE);
                     }
                 }
             });
@@ -311,49 +342,28 @@ public class Start implements IXposedHookLoadPackage {
         }
     }
 
-    private static final java.util.Set<String> backHookedClasses = java.util.Collections.synchronizedSet(new java.util.HashSet<String>());
-
-    private static boolean isKnownAdActivity(String name) {
-        return name.equals("com.google.android.libraries.ads.mobile.sdk.common.AdActivity")
-                || name.startsWith("com.hyprmx.android.sdk.activity.")
-                || name.equals("com.facebook.ads.AudienceNetworkActivity")
-                || name.equals("com.chartboost.sdk.CBImpressionActivity");
-    }
-
-    private static void hookBackToUnstick(final Activity act) {
-        final String className = act.getClass().getName();
-        if (!backHookedClasses.add(className)) return;
-        try {
-            final String pkg = act.getPackageName();
-            XposedHelpers.findAndHookMethod(act.getClass(), "onBackPressed", new XC_MethodHook() {
-                @Override
-                protected void beforeHookedMethod(XC_MethodHook.MethodHookParam param) {
-                    // Back acts as an "unstick" escape: close ad activity and refire last reward callback.
-                    // Always allow back to close known ad activities (prevents stuck ad screens).
-                    XposedBridge.log("RewardSkip: back-pressed on ad activity " + act.getClass().getName() + ", unsticking");
-                    RewardWatchdog.unstick(pkg, "back-pressed");
-                    try { act.finish(); } catch (Throwable ignore) { }
-                    param.setResult(null);
-                }
-            });
-        } catch (Throwable t) {
-            // Some ad activities don't declare onBackPressed; fall back to dispatchKeyEvent hook.
-            try {
-                final String pkg = act.getPackageName();
-                XposedHelpers.findAndHookMethod(act.getClass(), "dispatchKeyEvent", android.view.KeyEvent.class, new XC_MethodHook() {
-                    @Override
-                    protected void beforeHookedMethod(XC_MethodHook.MethodHookParam param) {
-                        android.view.KeyEvent ev = (android.view.KeyEvent) param.args[0];
-                        if (ev != null && ev.getKeyCode() == android.view.KeyEvent.KEYCODE_BACK && ev.getAction() == android.view.KeyEvent.ACTION_UP) {
-                            XposedBridge.log("RewardSkip: back key on ad activity " + act.getClass().getName() + ", unsticking");
-                            RewardWatchdog.unstick(pkg, "back-key");
-                            try { act.finish(); } catch (Throwable ignore) { }
-                            param.setResult(Boolean.TRUE);
-                        }
-                    }
-                });
-            } catch (Throwable ignore) {
-            }
+    private static boolean isAdActivity(String name) {
+        String n = name.toLowerCase(java.util.Locale.ROOT);
+        if (n.equals("com.google.android.libraries.ads.mobile.sdk.common.adactivity")
+                || n.equals("com.facebook.ads.audiencenetworkactivity")
+                || n.equals("com.chartboost.sdk.cbimpressionactivity")
+                || n.startsWith("com.hyprmx.android.sdk.activity.")
+                || n.startsWith("com.applovin.adview.")
+                || n.startsWith("com.applovin.sdk.")
+                || n.startsWith("com.unity3d.ads.")
+                || n.startsWith("com.mbridge.msdk.")
+                || n.startsWith("com.bytedance.sdk.openadsdk.")
+                || n.startsWith("com.qq.e.ads.")
+                || n.startsWith("com.kwad.sdk.")
+                || n.startsWith("com.sigmob.windad.")
+                || n.startsWith("com.vungle.warren.")
+                || n.startsWith("com.inmobi.")
+                || n.startsWith("com.google.android.gms.ads.")) {
+            return true;
         }
+        // Generic full-screen ad activity naming
+        return (n.contains("adactivity") || n.contains("rewarded") || n.contains("fullscreen")
+                || n.contains("interstitial") || n.contains("rewardvideo"))
+                && !n.contains("unityplayeractivity");
     }
 }

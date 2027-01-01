@@ -64,6 +64,30 @@ public abstract class BaseHook {
         }
     }
 
+    /** Invoke an interface default method (XposedHelpers.callMethod does not search interfaces). */
+    protected final boolean callInterfaceMethod(Object obj, String iface, String method, Object... args) {
+        try {
+            Class<?> c = XposedHelpers.findClassIfExists(iface, this.context.getClassLoader());
+            if (c == null || obj == null || !c.isInstance(obj)) return false;
+            Class<?>[] types = new Class<?>[args.length];
+            for (int i = 0; i < args.length; i++) {
+                types[i] = args[i] == null ? Object.class : args[i].getClass();
+            }
+            java.lang.reflect.Method m = null;
+            for (java.lang.reflect.Method candidate : c.getMethods()) {
+                if (!candidate.getName().equals(method) || candidate.getParameterTypes().length != args.length) continue;
+                m = candidate;
+                break;
+            }
+            if (m == null) return false;
+            m.setAccessible(true);
+            m.invoke(obj, args);
+            return true;
+        } catch (Throwable th) {
+            return false;
+        }
+    }
+
     protected final void log(Object... objArr) {
         splitLog("", objArr);
     }

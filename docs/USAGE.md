@@ -218,7 +218,7 @@ package name, manifest, Java packages or `xposed_init` entry point disagree.
 | "Ad is still loading" toast | Ad tapped before load completed | Increase `<package>=10` in `/data/local/tmp/rewardskip_early_guard.txt` |
 | Want to inspect a real ad flow | Need an unhooked baseline | Add the package to `/data/local/tmp/rewardskip_observe` (logs callbacks, does not cancel) or `/data/local/tmp/rewardskip_disabled_packages` (no injection) |
 | Interrupted reward / stuck ad screen | Callback not credited or ad activity never closed | Add `<pkg>=20,3` to `/data/local/tmp/rewardskip_failsafe.txt` (`chmod 644`) and restart the game; watch for `RewardSkip FAILSAFE` lines in the framework log |
-| Stuck right now (don't want to restart) | Ad/loading screen won't go away | Press **Back** on the ad screen; or run `adb shell touch /data/local/tmp/rewardskip_unstick` to force-close the tracked ad activity and refire the last reward callback |
+| Stuck right now (don't want to restart) | Ad/loading screen won't go away (including Unity/IL2CPP mod loaders like Raft) | Press **Back** on the ad screen; or run `adb shell touch /data/local/tmp/rewardskip_unstick` (alias: `/data/local/tmp/rewardskip_cancel_ad`) to finish any ad activity, inject a synthetic Back key into the game activity, and refire the last Java reward callback |
 
 ### Server-side reward validation
 

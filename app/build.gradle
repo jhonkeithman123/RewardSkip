@@ -8,8 +8,8 @@ android {
         applicationId "dev.jhonkeithman123.skipreward"
         minSdk 21
         targetSdk 34
-        versionCode 1002000
-        versionName "1.2.0"
+        versionCode 1002001
+        versionName "1.2.1"
     }
     buildTypes {
         release {
